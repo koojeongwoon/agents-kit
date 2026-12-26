@@ -7,6 +7,7 @@ import {errorResponse, httpStatusForError} from '../../lib/interfaces/http/error
 import {createManifestDeploymentService} from '../../lib/application/manifest-deployment-service.js';
 import {createLocalDaemonStatusService} from '../../lib/application/local-daemon-status-service.js';
 import {createObservedSkillsBoundary} from './observed-skills-boundary.js';
+import {createManagementSkillService} from '../../lib/application/management-skill-service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +36,8 @@ export function createAppContext(options = {}) {
     homeDir,
     projectRoot,
     kitRoot,
+    managementSkillService: createManagementSkillService({homeDir, resourceRoot: projectRoot,
+      cliPath: options.cliPath || (process.env.AGENTS_KIT_RESOURCE_DIR ? path.join(projectRoot, 'resources/cli.mjs') : path.join(projectRoot, 'bin/cli.js'))}),
     manifestDeploymentService: createObservedSkillsBoundary(manifestDeploymentService),
     localDaemonStatusService: options.localDaemonStatusService || createLocalDaemonStatusService(),
     resolveKitScopeDir,

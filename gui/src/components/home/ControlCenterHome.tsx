@@ -1,6 +1,7 @@
 import {AlertTriangle, ArrowRight, Boxes, CircleDot, Rocket, ShieldCheck, Wrench} from 'lucide-react';
 import type {ClientSummary, LocalClientDiscovery, RegistryResource} from '../../api/deploy';
 import {DaemonStatusPanel} from './DaemonStatusPanel';
+import {ManagementSkillStatus} from './ManagementSkillStatus';
 
 interface ControlCenterHomeProps {
   clients: ClientSummary[];
@@ -89,6 +90,7 @@ export function ControlCenterHome({
         </div>
       </section>
 
+      <ManagementSkillStatus />
       <DaemonStatusPanel />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="자산 요약">

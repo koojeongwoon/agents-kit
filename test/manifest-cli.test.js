@@ -138,7 +138,7 @@ assets:
   assert.equal(fs.existsSync(path.join(targetRoot, '.cursor/skills/review/SKILL.md')), false);
 });
 
-test('CLI initializes only Manifest starter scopes and rejects legacy surfaces', () => {
+test('CLI initializes only Manifest starter scopes, reports resource status and rejects legacy deployment flags', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-kit-cli-init-'));
   const kitRoot = path.join(root, 'kit');
 
@@ -150,8 +150,9 @@ test('CLI initializes only Manifest starter scopes and rejects legacy surfaces',
   assert.equal(fs.existsSync(path.join(kitRoot, '.git')), false);
 
   result = run(['status', '--kit', kitRoot]);
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /Unknown command 'status'/);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).readOnly, true);
+  assert.equal(JSON.parse(result.stdout).resources[0].assetId, 'base-instructions');
 
   result = run(['apply', '--kit', kitRoot, '--client', 'codex', '--resource', 'skills']);
   assert.equal(result.status, 1);

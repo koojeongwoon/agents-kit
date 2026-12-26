@@ -12,6 +12,7 @@ Thumbs.db
 node_modules/
 dist/
 gui/src-tauri/resources/backend.mjs
+gui/src-tauri/resources/cli.mjs
 
 # Rust / Tauri build output
 target/

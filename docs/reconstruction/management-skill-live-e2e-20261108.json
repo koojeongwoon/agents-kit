@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-07T16:25:09.248Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "kind": "installed-management-skill-live-workflow",
+  "selectedResourceClient": "codex",
+  "runtimeSupportPolicyChanged": false,
+  "productionEvidencePromoted": false,
+  "rawTranscriptsStored": false,
+  "managementRecognition": [
+    {
+      "clientId": "codex",
+      "surface": "cli",
+      "version": "0.167.0-alpha.3.2",
+      "binarySha256": "a636331ed87605efc4cf84028ac2884a75363f9d10ead63cffb57ea0016d486e",
+      "method": "native skills/list with existing home and forceReload",
+      "management": [
+        {
+          "name": "agent-kit",
+          "path": "$HOME/.agents/skills/agent-kit/SKILL.md",
+          "enabled": true,
+          "scope": "user"
+        }
+      ],
+      "errorCount": 0
+    },
+    {
+      "clientId": "codex",
+      "surface": "desktop-current-session",
+      "method": "management skill present in the current desktop host skill catalog",
+      "managementListed": true
+    },
+    {
+      "clientId": "antigravity",
+      "surface": "cli",
+      "version": "unverified-at-process-start",
+      "method": "ACP session/new available_commands_update; no model turn",
+      "managementListed": true,
+      "serverRequestsDeclined": 0,
+      "modelTurns": 0,
+      "originalReportedVersion": "1.5.2",
+      "binarySha256AtReportWrite": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51"
+    },
+    {
+      "clientId": "gemini-desktop-bundled-engine",
+      "surface": "desktop-bundled-engine",
+      "version": "1.4.11",
+      "binarySha256": "0a9533bb22c577e3b898c0fa72498fd7af03cd89be3ec1ea4390c18fb27463a5",
+      "method": "ACP session/new available_commands_update; no model turn",
+      "managementListed": true,
+      "serverRequestsDeclined": 0,
+      "modelTurns": 0
+    }
+  ],
+  "fullWorkflow": {
+    "assetId": "agent-kit-live-check-e469544b",
+    "clientId": "codex",
+    "source": "$HOME/.agents-kit/kit/global/assets/imported/agent-kit-live-check-e469544b/common",
+    "installed": "$HOME/.agents/skills/agent-kit-live-check-e469544b",
+    "initiatedBy": "Fresh real Codex model session explicitly invoking the installed agent-kit management skill",
+    "ephemeral": true,
+    "ignoreUserConfigForTestSession": true,
+    "commandsThroughInstalledLauncher": true,
+    "workflowTools": {
+      "managementSkillRead": true,
+      "registration": true,
+      "targetSelection": false,
+      "plan": true,
+      "application": true,
+      "status": true
+    },
+    "modelTurnCompleted": true,
+    "returnedAssetMatched": true,
+    "returnedAppliedStateMatched": true,
+    "statusApplication": {
+      "clientId": "codex",
+      "surface": "cli",
+      "state": "applied",
+      "reasons": [],
+      "runtimeState": "unverified",
+      "operations": [
+        {
+          "operation": "SKIP",
+          "target": "$HOME/.agents/skills/agent-kit-live-check-e469544b/SKILL.md"
+        },
+        {
+          "operation": "SKIP",
+          "target": "$HOME/.agents/skills/agent-kit-live-check-e469544b/references/marker.txt"
+        }
+      ]
+    },
+    "desktopRegistry": {
+      "status": 200,
+      "assetId": "agent-kit-live-check-e469544b",
+      "kind": "skills",
+      "scope": {
+        "type": "global",
+        "projectName": "",
+        "key": "global"
+      },
+      "desktopApiSeesRegisteredResource": true
+    },
+    "nativeSkills": [
+      {
+        "name": "agent-kit",
+        "path": "$HOME/.agents/skills/agent-kit/SKILL.md",
+        "enabled": true,
+        "scope": "user"
+      },
+      {
+        "name": "agent-kit-live-check-e469544b",
+        "path": "$HOME/.agents/skills/agent-kit-live-check-e469544b/SKILL.md",
+        "enabled": true,
+        "scope": "user"
+      }
+    ],
+    "supportingFileInvocation": {
+      "freshSession": true,
+      "sandbox": "read-only",
+      "terminalSuccess": true,
+      "installedReferenceFileRead": true,
+      "exactUnpromptedMarkerMatched": true,
+      "markerSha256": "1f86a45b393328d888fbf200bf3acc39a19e07bd385f8c00064b4fdf9a9e87b5",
+      "completedTools": 1
+    }
+  },
+  "crossClientManagement": {
+    "invokingClient": "antigravity",
+    "invokingClientVersion": "unverified-at-process-start",
+    "queriedResourceClient": "codex",
+    "command": "node $HOME/.gemini/config/skills/agent-kit/scripts/agent-kit.mjs status --asset agent-kit-live-check-e469544b --client codex",
+    "protocol": "ACP",
+    "nonInteractivePrintAttempts": "The native result status was SUCCESS but the exact command was denied; no invocation success was inferred",
+    "approval": "Only exact matches for this read-only status command were approved using allow_once. Other commands were not authorized.",
+    "oneTimeApprovals": 2,
+    "managementCommandCompleted": true,
+    "actualStatusMatched": true,
+    "settingsPreserved": true,
+    "completed": true,
+    "originalReportedInvokingVersion": "1.5.2"
+  },
+  "preservation": {
+    "originalResourceCount": 5,
+    "currentResourceCount": 6,
+    "onlyNewAsset": [
+      "agent-kit-live-check-e469544b"
+    ],
+    "existingResourceDefinitionsUnchanged": true,
+    "existingTargetPoliciesUnchanged": true,
+    "existingAssetFilesAndSelectedClientConfigurationsUnchanged": true,
+    "protectedPathsChecked": 12,
+    "originalSourcePreserved": true,
+    "statusQueryDidNotChangeManifest": true,
+    "managementSkillsUnchanged": true,
+    "retainedFixture": {
+      "assetId": "agent-kit-live-check-e469544b",
+      "reason": "Retained as a benign explicit-only test resource for desktop inspection",
+      "commonSource": "$HOME/.agents-kit/kit/global/assets/imported/agent-kit-live-check-e469544b/common",
+      "codexInstallation": "$HOME/.agents/skills/agent-kit-live-check-e469544b"
+    }
+  },
+  "limitations": [
+    {
+      "client": "Claude Code",
+      "state": "not-verified",
+      "reason": "Claude desktop 4.4212.0 is installed; no executable Claude Code CLI or local runtime was found on PATH or the inspected installation locations. No Claude session was claimed as tested."
+    },
+    {
+      "client": "Gemini CLI",
+      "state": "not-installed-on-PATH",
+      "reason": "The separate Gemini CLI was not detected. Gemini desktop bundled agy engine metadata was checked instead; GUI interaction was not asserted."
+    },
+    {
+      "client": "Antigravity standalone desktop/IDE",
+      "state": "not-directly-exercised",
+      "reason": "Only actual CLI and the Gemini desktop bundled engine were queried. Shared path documentation was not treated as a native GUI execution observation."
+    },
+    {
+      "client": "Antigravity 1.5.2 resource application",
+      "state": "blocked",
+      "clientId": "antigravity",
+      "version": "1.5.2",
+      "exitCode": 0,
+      "automatic": false,
+      "blocked": [
+        {
+          "reason": "CLIENT_PROFILE_UNVERIFIED"
+        }
+      ],
+      "reason": "The shipped exact-version resource deployment policy has no verified 1.5.2 profile. It was preserved; no test policy override or unsupported apply was used."
+    }
+  ],
+  "references": {
+    "permissionModel": "https://antigravity.google/docs/cli-permissions",
+    "installedCli": "$HOME/Applications/Agent Kit Control Plane.app/Contents/Resources/resources/cli.mjs",
+    "installedCliSha256": "5e9d263cf50a7b4ed5e6b67525a48e6482e18d7ab1185c67c3935bdb80860c43"
+  },
+  "reproduction": {
+    "status": "node $HOME/.agents/skills/agent-kit/scripts/agent-kit.mjs status --asset agent-kit-live-check-e469544b --client codex",
+    "resource": "$HOME/.agents-kit/kit/global/assets/imported/agent-kit-live-check-e469544b/common",
+    "nativeInvocation": "Use $agent-kit-live-check-e469544b and return the exact contents of its installed references/marker.txt"
+  },
+  "provenanceCorrection": {
+    "checkedAt": "2026-11-07T16:36:19.636Z",
+    "reason": "The native executable auto-updated between initial version discovery and report hashing. The original Antigravity observations remain valid but cannot be attributed to an exact version/hash pair.",
+    "reportWriteHashBelongsToVersion": "1.5.3",
+    "exactVersionEvidence": [
+      "antigravity-1.5.2-common-skill-global-20261108.json",
+      "antigravity-1.5.3-common-skill-global-20261108.json"
+    ]
+  }
+}

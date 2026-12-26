@@ -101,6 +101,12 @@ Manifest load
 
 ## UI relationship
 
+The client-neutral [global management skill](global-management-skill.md) is the
+primary conversational entry point. It is bootstrapped once without choosing
+clients and invokes the CLI application services. Client choices apply to the
+resources being distributed. The GUI provides the same state and optional
+inspection and editing conveniences.
+
 The GUI is a projection of application-service contracts:
 
 ```text

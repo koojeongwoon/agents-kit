@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createManifestDeploymentService} from '../lib/application/manifest-deployment-service.js';
 import {createLocalDaemonStatusService} from '../lib/application/local-daemon-status-service.js';
 import {createResourceBundle} from '../lib/infrastructure/resource-bundle.js';
+import {createManagementSkillService} from '../lib/application/management-skill-service.js';
 import {
   initializeManifestKit,
   resolveKitRoot,
@@ -33,7 +34,11 @@ Usage:
   agents-kit <command> [options]
 
 Commands:
+  setup      Install the shared global Agent Kit management skill (no client selection)
   init       Create starter global and project Manifests
+  register   Copy an explicit common source or register a typed JSON resource
+  status     Compare registered resources with client installations (read-only)
+  select     Add explicit resources to one client's Manifest target (no client writes)
   discover   Observe local resources and links without changing them
   catalog    Read global and selected-project resources together without changing them
   import     Register one discovered source in Kit, preserving the original
@@ -85,6 +90,10 @@ Options:
   --assets <ids>       Comma-separated asset IDs for remove or migrate
   --candidate <id>     Observation candidate ID for import
   --asset <id>         Kit resource ID for import or detach
+  --assets <ids>       Explicit comma-separated resource IDs for apply/status
+  --source <path>      register: selected skill directory or instruction file
+  --kind <kind>        register: skills or instructions for a selected source
+  --definition <file>  register: complete typed resource JSON
   --source-scope <s>   Import source scope (global or project)
   --revision <hash>    Reviewed revision token from source (edit/rollback)
   --changes <file>     JSON array of {path, text?, mode?, delete?}
@@ -113,7 +122,7 @@ function deploymentInput(kitRoot) {
   const scope = projectPath ? 'project' : 'global';
   const clientId = argument('--client');
   const targets = ['apply', 'migrate'].includes(command) && argument('--targets') ? JSON.parse(argument('--targets')) : undefined;
-  if (!clientId && !targets && !['detach', 'recover-sources', 'source', 'source-edit', 'variant-register', 'manifest-edit', 'updates', 'refresh', 'source-rollback', 'install', 'installation'].includes(command) && !(command === 'migrate' && argument('--migration') === 'global-ledger')) throw new Error('--client or --targets is required');
+  if (!clientId && !targets && !['register', 'status', 'detach', 'recover-sources', 'source', 'source-edit', 'variant-register', 'manifest-edit', 'updates', 'refresh', 'source-rollback', 'install', 'installation'].includes(command) && !(command === 'migrate' && argument('--migration') === 'global-ledger')) throw new Error('--client or --targets is required');
 
   if (scope === 'project') {
     assertSafeProjectTarget({
@@ -125,6 +134,7 @@ function deploymentInput(kitRoot) {
   }
 
   return {
+    ...(['apply', 'select', 'status'].includes(command) && (argument('--assets') || argument('--asset')) ? {selectedAssetIds: (argument('--assets') || argument('--asset')).split(',').map(id => id.trim()).filter(Boolean)} : {}),
     clientId: clientId || undefined,
     ...(targets ? {targets} : {}),
     surface: argument('--surface') || undefined,
@@ -141,7 +151,44 @@ if (command === 'help' || args.includes('-h') || args.includes('--help')) {
 } else {
   const kitRoot = resolveKitRoot(repositoryRoot, argument('--kit'));
 
-  if (command === 'init') {
+  if (command === 'setup') {
+    try {
+      if (args.includes('--client') || args.includes('--targets')) throw new Error('setup installs one shared global management skill and does not select clients');
+      const service = createManagementSkillService({homeDir, resourceRoot: repositoryRoot, cliPath: fileURLToPath(import.meta.url)});
+      const plan = service.plan(); console.log(JSON.stringify(plan, null, 2));
+      if (!args.includes('--dry-run')) {
+        console.log(JSON.stringify(service.apply({planId: plan.planId}), null, 2));
+      }
+    } catch (error) {fail(`Setup failed: ${error.code || error.message}`);}
+  } else if (command === 'register') {
+    try {
+      const input = deploymentInput(kitRoot), definitionFile = argument('--definition');
+      let asset;
+      if (definitionFile) {
+        if (!fs.statSync(definitionFile).isFile() || fs.statSync(definitionFile).size > 1024 * 1024) throw new Error('Definition must be a JSON file no larger than 1 MiB');
+        asset = JSON.parse(fs.readFileSync(definitionFile, 'utf8'));
+        if (!asset || typeof asset !== 'object' || Array.isArray(asset)) throw new Error('Definition must contain one resource object');
+      }
+      const selectedSource = argument('--source') || (asset?.source ? path.resolve(path.dirname(path.resolve(definitionFile)), asset.source) : '');
+      const service = createManifestDeploymentService({definitionsDir, homeDir});
+      const plan = service.planRegistration({...input, asset, kind: argument('--kind') || asset?.kind,
+        assetId: argument('--asset') || asset?.id, ...(selectedSource ? {sourcePath: path.resolve(selectedSource)} : {})});
+      console.log(JSON.stringify(plan, null, 2));
+      if (!args.includes('--dry-run')) console.log(JSON.stringify(service.applyRegistration({planId: plan.planId}), null, 2));
+    } catch (error) {fail(`Registration failed: ${error.code || error.message}`);}
+  } else if (command === 'select') {
+    try {
+      const input = deploymentInput(kitRoot), service = createManifestDeploymentService({definitionsDir, homeDir});
+      const plan = service.planTargetSelection(input); console.log(JSON.stringify(plan, null, 2));
+      if (!args.includes('--dry-run')) console.log(JSON.stringify(service.applyTargetSelection({planId: plan.planId}), null, 2));
+    } catch (error) {fail(`Target selection failed: ${error.code || error.message}`);}
+  } else if (command === 'status') {
+    try {
+      const input = deploymentInput(kitRoot), service = createManifestDeploymentService({definitionsDir, homeDir});
+      const management = createManagementSkillService({homeDir, resourceRoot: repositoryRoot, cliPath: fileURLToPath(import.meta.url)}).status();
+      console.log(JSON.stringify({...service.resourceStatus(input), managementSkill: management}, null, 2));
+    } catch (error) {fail(`Status failed: ${error.code || error.message}`);}
+  } else if (command === 'init') {
     initializeManifestKit(kitRoot);
     console.log(`✅ Manifest kit initialized at ${kitRoot}`);
   } else if (command === 'discover') {

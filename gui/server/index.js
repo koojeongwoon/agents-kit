@@ -1,7 +1,14 @@
 import {createControlPlaneApp} from './app.js';
+import {createAppContext} from './context.js';
 
 const port = Number.parseInt(process.env.AGENTS_KIT_GUI_PORT || '3710', 10);
-const {app} = createControlPlaneApp();
+const context = createAppContext();
+try {context.managementSkillService.install();}
+catch (error) {
+  context.managementSkillStartupError = error.code || 'MANAGEMENT_SKILL_UNAVAILABLE';
+  console.warn(`Agent Kit management skill: ${context.managementSkillStartupError}; existing files preserved.`);
+}
+const {app} = createControlPlaneApp({context});
 const server = app.listen(port, '127.0.0.1', () => {
   console.log(`[agents-kit GUI Server] Running on http://localhost:${port}`);
 });

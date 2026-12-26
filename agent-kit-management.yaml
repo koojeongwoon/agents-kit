@@ -1,0 +1,12 @@
+schemaVersion: 1
+kit:
+  id: agents-kit-management
+assets:
+  skills:
+    - id: agent-kit
+      displayName: Agent Kit
+      scope: global
+      source: skills/agent-kit
+      definition:
+        schemaVersion: 1
+        format: agent-skills

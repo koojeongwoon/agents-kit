@@ -42,6 +42,9 @@ export function createControlPlaneApp({
     res.json({token: apiToken});
   });
   app.use('/api', createMutationTokenMiddleware(apiToken));
+  app.get('/api/management-skill', (req, res) => {
+    res.json({...context.managementSkillService.status(), ...(context.managementSkillStartupError ? {startupErrorCode: context.managementSkillStartupError} : {})});
+  });
   app.use(createDeployRouter(context));
   app.use(createDaemonRouter(context));
   app.use((error, req, res, next) => {

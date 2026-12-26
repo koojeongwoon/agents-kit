@@ -28,7 +28,14 @@
     "targets": "all",
     "resources": {
       "resources/backend.mjs": "resources/backend.mjs",
-      "../../clients": "clients"
+      "resources/cli.mjs": "resources/cli.mjs",
+      "../../agent-kit-management.yaml": "agent-kit-management.yaml",
+      "../../skills/agent-kit": "skills/agent-kit",
+      "../../clients": "clients",
+      "../../lib": "lib",
+      "../../scripts": "scripts",
+      "../../package.json": "package.json",
+      "../../node_modules/yaml": "node_modules/yaml"
     },
     "icon": [
       "icons/32x32.png",

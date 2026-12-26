@@ -1,7 +1,8 @@
 # agents-kit
 
 여러 LLM 클라이언트의 에이전트 자원을 하나의 Manifest로 정의하고,
-변경 계획을 검토한 뒤 트랜잭션으로 배포하는 CLI 및 데스크톱 앱입니다.
+공용 관리 스킬에서 등록·복제·적용·현황 조회를 요청하는 도구입니다.
+CLI와 데스크톱 앱은 같은 관리·배포 서비스를 사용합니다.
 
 Manifest가 유일한 desired state입니다. 디렉터리 구조를 추측하거나,
 Manifest에 없는 공통 자원을 자동 생성·가져오기·배포하지 않습니다.
@@ -19,6 +20,59 @@ Manifest에 없는 공통 자원을 자동 생성·가져오기·배포하지 �
 지원 여부는 디렉터리 존재가 아니라 `clients/*.yaml`의 capability와 검증
 근거로 판단합니다. 지원되지 않거나 검증되지 않은 기능은 fail-closed로
 차단됩니다.
+
+## 공용 전역 관리 스킬
+
+`npm install`의 postinstall과 데스크톱 앱 첫 실행은 클라이언트 선택 없이
+각 공식 전역 검색 경로에 같은 관리 스킬을 자동 등록합니다.
+
+| 등록 경로 | 함께 사용하는 클라이언트 |
+| --- | --- |
+| `~/.agents/skills/agent-kit` | Codex CLI·데스크톱 로컬·IDE 확장, Gemini CLI |
+| `~/.claude/skills/agent-kit` | Claude Code CLI·데스크톱 Code 로컬 |
+| `~/.gemini/config/skills/agent-kit` | Antigravity 앱·CLI·IDE |
+
+`npm run setup` 또는
+`agents-kit setup`으로 같은 설치를 실행할 수 있고, `setup --dry-run`은 계획만
+출력합니다. 경로를 공유하는 앱·CLI는 한 번만 등록합니다. 설치되지 않은 제품도
+추후 같은 경로에서 사용할 수 있게 등록하며, 각 클라이언트에서 자연어로 자원
+등록·적용·현황 조회를 요청할 수 있습니다. Claude Chat·Cowork의 계정 스킬 등록은
+별도 방식입니다. 파일 등록을 실제 스킬 검색·실행 검증으로 간주하지 않습니다.
+
+설치본은 소유권 기록으로 관리합니다. 다른 공용 스킬과 외부 링크는 유지하고,
+같은 위치의 미등록 스킬이나 사용자 수정은 덮어쓰지 않습니다. 관리 파일 업데이트는
+`~/.agents-kit/management-skill/backups/`에 백업합니다. 데스크톱의
+**관리 도구 → 홈·로컬 데몬 상태**에서 관리 스킬 등록 상태도 확인할 수 있습니다.
+데스크톱 패키지에는 CLI가 포함되어 소스 체크아웃 없이 설치된 스킬을 사용할 수 있습니다.
+
+```bash
+# 처음 자원을 만들 때만 Kit 초기화
+agents-kit init
+
+# 선택한 폴더를 공통 Skill로 등록: 원본은 유지
+agents-kit register --kind skills --source /path/to/review --asset review
+
+# 타입이 있는 Agent·MCP 등의 정의 JSON 등록
+agents-kit register --definition /path/to/resource.json
+
+# Manifest 대상 목록에 빠져 있으면 요청한 목적지를 먼저 기록
+agents-kit select --assets review --client codex --dry-run
+agents-kit select --assets review --client codex
+
+# 선택한 자원과 필요한 의존성만 검토·적용
+agents-kit apply --assets review --client codex --dry-run
+agents-kit apply --assets review --client codex
+agents-kit status --asset review --client codex
+```
+
+CLI가 PATH에 없으면 `node ~/.agents/skills/agent-kit/scripts/agent-kit.mjs` 뒤에
+같은 명령과 옵션을 전달합니다. `register --dry-run`은 Kit와 원본을 변경하지 않고,
+실제 등록은 검토한 원본과 Manifest가 그대로인지 다시 확인한 뒤 트랜잭션으로
+복사합니다. 명시된 Manifest 대상·의존성·capability·자격 증명 정책은 유지하며,
+지원되지 않는 변환이나 버전은 차단합니다. 적용 현황의 `applied`는 파일·설정
+일치이며 실제 모델 실행 확인과 구분합니다. `status`는 Kit을 생성하지 않습니다.
+
+자세한 경계와 검증 대응은 [공용 관리 스킬 설계](docs/architecture/global-management-skill.md)를 참고하세요.
 
 ## 기존 자원의 Kit 관리
 

@@ -9,7 +9,7 @@ import {build} from 'esbuild';
 
 const guiRoot = path.resolve(import.meta.dirname, '../..');
 
-test('packaged backend reads bundled clients outside the checkout without writing user state', async t => {
+test('packaged desktop installs only its shared management skill and runs its CLI outside the checkout', async t => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kit-packaged-backend-')));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const resourceDir = path.join(root, 'App.app/Contents/Resources');
@@ -22,9 +22,9 @@ test('packaged backend reads bundled clients outside the checkout without writin
     : Object.entries(config.bundle.resources);
   for (const [source, destination] of resources) {
     const target = path.join(resourceDir, destination);
-    if (source === 'resources/backend.mjs') {
+    if (source === 'resources/backend.mjs' || source === 'resources/cli.mjs') {
       await build({
-        entryPoints: [path.join(guiRoot, 'server/index.js')],
+        entryPoints: [source === 'resources/backend.mjs' ? path.join(guiRoot, 'server/index.js') : path.join(guiRoot, '../bin/cli.js')],
         outfile: target,
         bundle: true,
         platform: 'node',
@@ -73,6 +73,19 @@ test('packaged backend reads bundled clients outside the checkout without writin
   assert.ok(result.clients.some(client => client.id === 'antigravity'));
   assert.ok(fs.existsSync(path.join(resourceDir, 'clients/native-skills/codex-cli.yaml')));
   assert.ok(fs.existsSync(path.join(resourceDir, 'clients/native-prerequisites/codex-cli.yaml')));
-  assert.deepEqual(fs.readdirSync(homeDir), []);
+  const management = await (await fetch(`http://127.0.0.1:${port}/api/management-skill`)).json();
+  assert.equal(management.status, 'installed'); assert.equal(management.clientSelectionRequired, false);
+  assert.equal(management.registrations.length, 3);
+  assert.deepEqual(management.registrations[0].clients.map(client => client.id), ['codex', 'gemini-cli']);
+  assert.equal(fs.existsSync(path.join(homeDir, '.agents/skills/agent-kit/SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(homeDir, '.claude/skills/agent-kit/SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(homeDir, '.gemini/config/skills/agent-kit/SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(homeDir, '.codex')), false);
   assert.equal(fs.existsSync(path.join(root, 'kit')), false);
+  const {spawnSync} = await import('node:child_process');
+  const command = spawnSync(process.execPath, [path.join(homeDir, '.agents/skills/agent-kit/scripts/agent-kit.mjs'), 'status'], {
+    cwd, encoding: 'utf8', env: {...process.env, HOME: homeDir, AGENTS_KIT_DIR: path.join(root, 'kit')}
+  });
+  assert.equal(command.status, 0, command.stderr);
+  assert.equal(JSON.parse(command.stdout).initialized, false);
 });
