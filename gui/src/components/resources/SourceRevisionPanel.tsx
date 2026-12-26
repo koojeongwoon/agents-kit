@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ApiRequestError, applySourceManagement, checkSourceUpstream, fetchSourceRevision, planSourceManagement} from '../../api/deploy';
 import type {SourceManagementPlan, SourceResolution, SourceRevision, SourceFileView} from '../../api/deploy';
 import {emptyUpstreamDraft, upstreamInput, UpstreamSourceFields} from './UpstreamSourceFields';
@@ -13,9 +13,11 @@ function Content({label, file}: {label: string; file?: SourceFileView | null}) {
   </div>;
 }
 
-export function SourceRevisionPanel({assetId,variantId, initialTab, scope, projectName = '', projectPath = '', onChanged, onClose}: {
+export function SourceRevisionPanel({assetId,variantId, initialTab, scope, projectName = '', projectPath = '', onChanged, onClose, simplified = false, onDirtyChange}: {
   assetId: string;variantId?:string; initialTab: Tab; scope: 'global' | 'project'; projectName?: string; projectPath?: string;
   onChanged: () => void; onClose: () => void;
+  simplified?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab), [source, setSource] = useState<SourceRevision | null>(null);
   const [selected, setSelected] = useState(''), [newPath, setNewPath] = useState(''), [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -25,6 +27,9 @@ export function SourceRevisionPanel({assetId,variantId, initialTab, scope, proje
   const [unregistered,setUnregistered]=useState(false);
   const [upstreamChoice, setUpstreamChoice] = useState<UpstreamChoice>('bound'), [upstreamDraft, setUpstreamDraft] = useState<UpstreamDraft>(emptyUpstreamDraft);
   const input = {assetId,...(variantId?{variantId}:{}), scope, projectName, projectPath};
+  const active = useRef(true);
+  useEffect(() => {active.current = true; return () => {active.current = false;};}, []);
+  useEffect(() => {onDirtyChange?.(Object.keys(drafts).length > 0);}, [drafts, onDirtyChange]);
   const load = async () => {
     setBusy(true); setError('');setUnregistered(false);setSource(null);
     try {
@@ -37,7 +42,7 @@ export function SourceRevisionPanel({assetId,variantId, initialTab, scope, proje
   useEffect(() => {void load();}, [assetId,variantId, scope, projectName, projectPath]);
   const invalidate = () => {setReviewed(false); setMessage('');};
   const draft = (change: Draft) => {setDrafts({...drafts, [selected]: {...drafts[selected], ...change}}); invalidate();};
-  const review = async () => {
+  const review = async (saveDefinition = false) => {
     if (!source) return;
     setBusy(true); setError(''); setMessage(''); setReviewed(false);
     try {
@@ -45,7 +50,11 @@ export function SourceRevisionPanel({assetId,variantId, initialTab, scope, proje
         ? {revision: source.revision, changes: Object.entries(drafts).map(([path, value]) => ({path, ...value}))}
         : tab === 'refresh' ? {resolutions, ...upstreamInput(upstreamChoice, upstreamDraft), ...(plan?.reviewHash ? {reviewHash: plan.reviewHash} : {})}
         : {revision: source.revision, checkpointId})});
+      if (!active.current) return;
       setPlan(result); setReviewed(true);
+      if (saveDefinition && result.automatic !== false && !result.managementUpgrade && !Object.values(drafts).some(value => value.delete)) {
+        await applySourceManagement(tab, result.planId); onChanged(); await load(); setMessage('정의를 저장했습니다. 클라이언트에 적용할 수 있습니다.');
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '계획 생성 실패');
       if (cause instanceof ApiRequestError && cause.code === 'STALE_SOURCE_REVIEW') {setPlan(null); setResolutions({});}
@@ -70,7 +79,7 @@ export function SourceRevisionPanel({assetId,variantId, initialTab, scope, proje
   const current = source?.files.find(file => file.path === selected);
   return <section aria-label="Kit 사본 관리" className="space-y-4 rounded-3xl border border-blue-300 bg-white p-6 dark:border-blue-800 dark:bg-slate-900">
     <div className="flex items-start justify-between gap-4"><div><h2 className="font-bold">Kit 사본 관리 · {assetId}{variantId?` / ${variantId}`:''}</h2><p className="mt-2 text-sm text-slate-500">변경은 Kit 사본에 적용합니다. 원래 설치·링크는 유지되며 클라이언트 배포는 별도 단계입니다.</p></div><button disabled={busy} onClick={onClose}>닫기</button></div>
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Kit 사본 작업">{tabs.map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} disabled={busy || Object.keys(drafts).length > 0 && tab !== value} onClick={() => {setTab(value); setPlan(null); setReviewed(false); setResolutions({}); setError(''); setMessage('');}} className={`rounded-xl border px-3 py-2 text-xs ${tab === value ? 'border-blue-500 text-blue-500' : ''}`}>{label}</button>)}</div>
+    <details open={simplified ? undefined : true} className="resource-inline-details"><summary>업데이트·복원 작업</summary><div className="flex flex-wrap gap-2" role="tablist" aria-label="Kit 사본 작업">{tabs.map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} disabled={busy || Object.keys(drafts).length > 0 && tab !== value} onClick={() => {setTab(value); setPlan(null); setReviewed(false); setResolutions({}); setError(''); setMessage('');}} className={`rounded-xl border px-3 py-2 text-xs ${tab === value ? 'border-blue-500 text-blue-500' : ''}`}>{label}</button>)}</div></details>
     {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}{message && <p role="status" className="text-sm text-blue-500">{message}</p>}
     {unregistered&&<div className="space-y-3 text-sm"><p>이 variant의 현재 Kit 사본을 별도 기준 사본과 이력으로 관리합니다. 다른 variant와 기존 설치는 유지됩니다.</p>
       <button disabled={busy} onClick={async()=>{setBusy(true);setError('');try{setPlan(await planSourceManagement('variant-register',input));setReviewed(true);}catch(cause){setError(cause instanceof Error?cause.message:'관리 계획 생성 실패');}finally{setBusy(false);}}} className="rounded-xl border px-3 py-2 text-xs">variant 관리 계획 확인</button>
@@ -108,7 +117,7 @@ export function SourceRevisionPanel({assetId,variantId, initialTab, scope, proje
         <p className="text-xs text-slate-500">{plan.operations.length}개 작업 · 이전 revision과 기준 사본은 보존됩니다.</p>
       </div>}
       <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={() => void load()} className="rounded-xl border px-3 py-2 text-xs">변경 취소·다시 읽기</button>
-        <button disabled={busy || tab === 'source-edit' && !Object.keys(drafts).length || tab === 'source-rollback' && !checkpointId} onClick={() => void review()} className="rounded-xl border px-3 py-2 text-xs">변경 계획 확인</button>
+        <button disabled={busy || tab === 'source-edit' && !Object.keys(drafts).length || tab === 'source-rollback' && !checkpointId} onClick={() => void review(simplified && tab === 'source-edit')} className="rounded-xl border px-3 py-2 text-xs">{simplified && tab === 'source-edit' ? '정의 저장' : '변경 계획 확인'}</button>
         {plan && <button disabled={busy || !reviewed || plan.automatic === false} onClick={() => void apply()} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-40">Kit에 적용</button>}
       </div>
     </>}

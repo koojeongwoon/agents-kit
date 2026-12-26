@@ -95,6 +95,15 @@ function dispatch(router, method, routePath, { body = {}, query = {}, params = {
   return response;
 }
 
+test('resource application forwards the explicit root selection to the common planning service', () => {
+  let received;
+  const router = routerWith({plan(input) {received = input; return {planId: 'resource-review', automatic: true, operations: [], blocked: []};}});
+  const result = dispatch(router, 'POST', '/api/deployment/plan', {body: {clientId: 'codex', scope: 'global', selectedAssetIds: ['review']}});
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(received.selectedAssetIds, ['review']);
+  assert.equal(received.clientId, 'codex');
+});
+
 test('HTTP exposes a selected Skill review and applies/restores through the same service with existing settings and links preserved',async t=>{
   const f=resourcePathFixture(t),file=path.join(f.targetRoot,'.agents/skills/review/SKILL.md'),before=fs.readFileSync(file),config=fs.readFileSync(f.mcp);
   fs.appendFileSync(path.join(f.scopeRoot,'review/SKILL.md'),'\nHTTP selected variant\n');declareDistribution(f);f.raw.targets={codex:{assetIds:['review']}};f.write();

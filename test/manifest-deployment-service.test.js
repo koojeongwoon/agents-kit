@@ -128,6 +128,46 @@ test('application service plans, applies, lists history, and rolls back one mani
   assert.equal(fs.existsSync(plan.operations[0].target), false);
 });
 
+test('a resource selection includes its dependencies, preserves unrelated resources, and survives saved-plan replay', t => {
+  const subject = fixture();
+  t.after(() => fs.rmSync(subject.root, {recursive: true, force: true}));
+  for (const id of ['shared', 'unrelated']) {
+    fs.mkdirSync(path.join(subject.scopeRoot, 'skills', id));
+    fs.writeFileSync(path.join(subject.scopeRoot, 'skills', id, 'SKILL.md'), `# ${id}\n`);
+  }
+  fs.writeFileSync(path.join(subject.scopeRoot, 'agent-kit.yaml'), `
+schemaVersion: 1
+kit: {id: selected-resource}
+assets:
+  skills:
+    - {id: review, source: skills/review, scope: project, dependsOn: {skills: [shared]}}
+    - {id: shared, source: skills/shared, scope: project}
+    - {id: unrelated, source: skills/unrelated, scope: project}
+`);
+  const input = {scopeRoot: subject.scopeRoot, targetRoot: subject.targetRoot, clientId: 'example', scope: 'project', selectedAssetIds: ['review']};
+  const plan = subject.service.plan(input);
+  assert.equal(plan.automatic, true);
+  assert.deepEqual(new Set(plan.operations.map(operation => operation.assetId)), new Set(['review', 'shared']));
+  assert.equal(fs.existsSync(path.join(subject.targetRoot, '.agents')), false);
+  const saved = subject.service.savePlan({planId: plan.planId});
+  const restarted = createManifestDeploymentService({definitionsDir: subject.definitionsDir, homeDir: path.join(subject.root, 'home')});
+  restarted.resumeSavedPlan(saved);
+  assert.equal(fs.readFileSync(path.join(subject.targetRoot, '.agents/skills/review/SKILL.md'), 'utf8'), '# Review\n');
+  assert.equal(fs.existsSync(path.join(subject.targetRoot, '.agents/skills/shared/SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(subject.targetRoot, '.agents/skills/unrelated')), false);
+  subject.service.apply({planId: subject.service.plan({...input, selectedAssetIds: undefined}).planId});
+  const unrelated = path.join(subject.targetRoot, '.agents/skills/unrelated/SKILL.md');
+  const installed = fs.readFileSync(unrelated);
+  fs.writeFileSync(path.join(subject.scopeRoot, 'skills/unrelated/SKILL.md'), '# Pending unrelated update\n');
+  fs.appendFileSync(path.join(subject.scopeRoot, 'skills/review/SKILL.md'), 'Selected update\n');
+  subject.service.apply({planId: subject.service.plan(input).planId});
+  assert.deepEqual(fs.readFileSync(unrelated), installed);
+  assert.match(fs.readFileSync(path.join(subject.targetRoot, '.agents/skills/review/SKILL.md'), 'utf8'), /Selected update/);
+  for (const selectedAssetIds of [[], ['missing'], ['review', 'review'], 'review', [null]]) {
+    assert.throws(() => subject.service.plan({...input, selectedAssetIds}));
+  }
+});
+
 test('application service fails closed for expired plans and unknown clients', () => {
   let time = 1000;
   const subject = fixture({ clock: () => time });

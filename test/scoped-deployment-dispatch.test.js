@@ -14,6 +14,22 @@ function fixture(t,options={}) {
   return {f,service,restart,input};
 }
 
+test('public scoped resource selection excludes other roots through observation, apply and saved replay', async t => {
+  const {f, service, input, restart} = fixture(t);
+  const selected = {...input, selectedAssetIds: ['reviewer']};
+  const plan = service.plan(selected);
+  assert.ok(plan.operations.some(operation => operation.assetId === 'reviewer'));
+  assert.equal(plan.operations.some(operation => operation.assetId === 'local-docs'), false);
+  const ready = await service.observeDeploymentPrerequisites({planId: plan.planId});
+  assert.equal(ready.automatic, true);
+  assert.equal(ready.operations.some(operation => operation.assetId === 'local-docs'), false);
+  const saved = service.savePlan({planId: ready.planId});
+  await restart().resumeSavedPlan(saved);
+  assert.doesNotMatch(fs.readFileSync(path.join(f.project.targetRoot, '.codex/config.toml'), 'utf8'), /\[mcp_servers.local-docs\]/);
+  assert.throws(() => service.plan({...selected, selectedAssetIds: ['missing']}), {code: 'INVALID_SCOPED_DEPLOYMENT_SELECTION'});
+  f.f.preserved();
+});
+
 test('public scoped review requires a private native observation and applies through both coordinated locks',async t=>{
   const {f,service,input}=fixture(t),global=fs.readFileSync(f.f.mcp),external=path.join(f.project.targetRoot,'.agents/skills/ego-browser'),identity=fs.lstatSync(external);
   const review=service.plan(input);assert.equal(review.execution?.status,'requires-observation');assert.equal(review.automatic,false);assert.equal(f.calls.length,0);

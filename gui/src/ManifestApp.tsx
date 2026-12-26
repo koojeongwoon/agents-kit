@@ -220,6 +220,7 @@ export default function ManifestApp() {
           onOpenDeploy={context => {selectContext(context);setAllClients(false); setActiveView('deploy');}}
           scope={scope} projectName={projectName} projectPath={projectPath}
           recoveryRequired={sourceRecoveryRequired} onChanged={() => setResourceRevision(value => value + 1)}
+          revision={resourceRevision}
           onNativeHistory={(id, context) => {selectContext(context);setAllClients(false); if (id) selectClient(id); setActiveView('deploy');}}
         />
       );

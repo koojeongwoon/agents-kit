@@ -6,6 +6,8 @@ import {SourceRegistrationPanel} from './SourceRegistrationPanel';
 import {SourceRevisionPanel} from './SourceRevisionPanel';
 import {NativeInstallationPanel} from './NativeInstallationPanel';
 import {ResourceStatusTable} from './ResourceStatusTable';
+import {ResourceDefinitionPanel} from './ResourceDefinitionPanel';
+import {ResourceApplicationPanel} from './ResourceApplicationPanel';
 import {externalObservationTargets,isObservationOnly,isObservedResource,isSharedSkillPath} from '../../domain/resource-presentation';
 
 interface ResourceWorkspaceProps {
@@ -28,6 +30,7 @@ interface ResourceWorkspaceProps {
   projectPath?: string;
   recoveryRequired?: boolean;
   onChanged?: () => void;
+  revision?: number;
   onNativeHistory?: (clientId?: string, context?: ResourceActionContext) => void;
 }
 
@@ -100,10 +103,14 @@ export function ResourceWorkspace({
   error,
   onOpenEditor,
   onOpenDeploy,
-  scope, projectName, projectPath, recoveryRequired = false, onChanged, onNativeHistory, catalog, nativeClientId, onObserveNative,onInspectInstallations,onInspectDependents
+  scope, projectName, projectPath, recoveryRequired = false, onChanged, revision = 0, onNativeHistory, catalog, nativeClientId, onObserveNative,onInspectInstallations,onInspectDependents
 }: ResourceWorkspaceProps) {
   const [query, setQuery] = useState('');
   const [selectedKey,setSelectedKey]=useState('');
+  const [creating, setCreating] = useState(false);
+  const [createdId, setCreatedId] = useState('');
+  const [definitionDirty, setDefinitionDirty] = useState(false);
+  const [sourceDirty, setSourceDirty] = useState(false);
 
   useLayoutEffect(() => {
     setQuery('');
@@ -218,7 +225,7 @@ export function ResourceWorkspace({
       ].some(value => String(value || '').toLowerCase().includes(normalizedQuery));
     });
 
-  const selected=filtered.find(row=>row.key===selectedKey)||filtered[0];
+  const selected=filtered.find(row=>createdId && row.id===createdId && row.registered && contextFor(row.registered).scope===scope)||filtered.find(row=>row.key===selectedKey)||filtered[0];
   const readonlyRow=(row:typeof filtered[number])=>isObservedResource(row.registered,row.observations,externalTargets);
   return (
     <div className="resource-workspace">
@@ -250,26 +257,21 @@ export function ResourceWorkspace({
       {catalog?.scopes.filter(item => item.status === 'recovery-required').map(item => <button key={item.scope} className="rounded-xl border px-4 py-2 text-sm" onClick={() => setRegistration({action: 'source-recovery', context: {scope: item.scope, projectName: item.projectName || '', projectPath: item.scope === 'project' ? item.targetRoot || '' : ''}})}>{item.scope === 'global' ? '전역' : '프로젝트'} 중단된 편입 복구 검토</button>)}
       {registration && scope && <SourceRegistrationPanel key={`${registration.action}:${registration.candidate?.candidateId || registration.resourceId || ''}`}
         {...registration} {...(registration.context || {scope, projectName, projectPath})} onClose={() => setRegistration(null)} onChanged={() => onChanged?.()} />}
-      {sourceTask && scope && <SourceRevisionPanel key={`${sourceTask.assetId}:${sourceTask.variantId||''}:${sourceTask.tab}`} assetId={sourceTask.assetId} variantId={sourceTask.variantId} initialTab={sourceTask.tab}
-        {...sourceTask.context} onChanged={() => onChanged?.()} onClose={() => setSourceTask(null)} />}
-      {installation && scope && <NativeInstallationPanel key={`${installation.context.scope}:${installation.assetId}`} assetId={installation.assetId}
-        {...installation.context} onClose={() => setInstallation(null)} onChanged={() => onChanged?.()} onHistory={clientId => onNativeHistory ? onNativeHistory(clientId, installation.context) : onOpenDeploy(installation.context)} />}
-
-      {canBrowse && !loading && (
+      {canBrowse && (!loading || resources.length > 0) && (
         <section className="resource-master-detail" aria-label={`${config.title} 목록`}>
           <aside className="resource-list" aria-label="자원 선택">
             <header className="resource-list-heading"><h1>{config.title}</h1>        <button
           type="button"
           disabled={previewScope(scope)&&!catalog?.scopes.some(item=>item.scope===scope&&item.manifestEditingState==='supported')}
-          onClick={() => onOpenEditor()}
+          onClick={() => scope && onChanged ? setCreating(true) : onOpenEditor()}
           className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500"
         >
           <Plus className="h-4 w-4" />
           리소스 추가
         </button></header>
-      {catalog && <div className="flex flex-wrap gap-3 text-xs"><label>범위 <select aria-label="자원 범위" value={scopeFilter} onChange={event => setScopeFilter(event.target.value)} className="rounded border bg-transparent p-2"><option value="all">전역 + 프로젝트</option><option value="global">전역</option><option value="project">프로젝트</option></select></label>
+      {catalog && <details className="resource-list-filters"><summary>목록 필터</summary><div className="flex flex-wrap gap-3 text-xs"><label>범위 <select aria-label="자원 범위" value={scopeFilter} onChange={event => setScopeFilter(event.target.value)} className="rounded border bg-transparent p-2"><option value="all">전역 + 프로젝트</option><option value="global">전역</option><option value="project">프로젝트</option></select></label>
         <label>관리 상태 <select aria-label="자원 관리 상태" value={managementFilter} onChange={event => setManagementFilter(event.target.value)} className="rounded border bg-transparent p-2"><option value="all">전체</option><option value="kit">Kit 등록</option><option value="unmanaged">미등록</option><option value="external">외부 관리</option><option value="unavailable">원본 확인 필요</option></select></label>
-        <label>클라이언트 활성 상태 <select aria-label="클라이언트 활성 상태" value={activationFilter} onChange={event=>setActivationFilter(event.target.value)} className="rounded border bg-transparent p-2"><option value="all">전체</option><option value="enabled">활성 확인</option><option value="disabled">비활성 확인</option><option value="unknown">미확인</option></select></label></div>}
+        <label>클라이언트 활성 상태 <select aria-label="클라이언트 활성 상태" value={activationFilter} onChange={event=>setActivationFilter(event.target.value)} className="rounded border bg-transparent p-2"><option value="all">전체</option><option value="enabled">활성 확인</option><option value="disabled">비활성 확인</option><option value="unknown">미확인</option></select></label></div></details>}
       {canBrowse && (
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -287,12 +289,14 @@ export function ResourceWorkspace({
 
             {([false,true] as const).filter(observed=>filtered.some(row=>readonlyRow(row)===observed)).map(observed=><div key={String(observed)}>
               <h2 className={observed?'resource-observation-label':''}>{observed?(view==='skills'?'공용 스킬·외부 링크 · 관측 전용':'외부 자원 · 관측 전용'):'관리 자원'}</h2>
-              {filtered.filter(row=>readonlyRow(row)===observed).map(row=><button key={row.key} type="button" aria-pressed={selected?.key===row.key} onClick={()=>{setSelectedKey(row.key);setRegistration(null);setSourceTask(null);setInstallation(null);}}>
+              {filtered.filter(row=>readonlyRow(row)===observed).map(row=><button key={row.key} type="button" aria-pressed={!creating&&selected?.key===row.key} onClick={()=>{setCreating(false);setCreatedId('');setDefinitionDirty(false);setSourceDirty(false);setSelectedKey(row.key);setRegistration(null);setSourceTask(null);setInstallation(null);}}>
                 <strong>{row.displayName}</strong><small>{row.discoveredClientIds.map(id=>clientNames.get(id)||id).join(" · ")}{row.surfaces.length?` / ${row.surfaces.join(", ")}`:""}</small><span>{readonlyRow(row)?'관측 전용':row.registered?'Kit 관리':'미등록'} · {contextFor(row.registered,row.observations[0]).scope==='global'?'클라이언트 전역':'프로젝트'}</span>
               </button>)}
             </div>)}
           </aside>
-      {canBrowse && !loading && !error && filtered.length === 0 && (
+          {creating && scope && onChanged && <div className="resource-detail"><ResourceDefinitionPanel kind={config.kind} scope={scope} projectName={projectName} projectPath={projectPath}
+            onClose={() => setCreating(false)} onSaved={id => {setCreating(false);setQuery('');setScopeFilter('all');setManagementFilter('all');setActivationFilter('all');setCreatedId(id);onChanged();}} /></div>}
+      {canBrowse && !creating && !loading && !error && filtered.length === 0 && (
         <section className="rounded-3xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
           <Network className="mx-auto h-8 w-8 text-slate-400" />
           <h2 className="mt-3 font-bold">{emptyTitle}</h2>
@@ -300,7 +304,7 @@ export function ResourceWorkspace({
         </section>
       )}
 
-          {filtered.filter(row=>row.key===selected?.key).map(row => (
+          {filtered.filter(row=>!creating&&row.key===selected?.key).map(row => (
             <article
               key={row.key}
               aria-label={`${row.displayName} 리소스`}
@@ -339,7 +343,32 @@ export function ResourceWorkspace({
               </div>
 
               {readonlyRow(row)&&<section className="resource-observation-boundary" aria-label="공용 스킬 관측 전용"><h3>{view==='skills'?'.agents/skills · 관측 전용':'외부 관리 자원 · 관측 전용'}</h3><p>기존 파일·링크 보존 · 추가·수정·삭제·배포·복원 대상 제외</p></section>}
+              {row.registered && !readonlyRow(row) && !row.registered.previewOnly && scope && onChanged && <>
+                {row.registered.managementMode !== 'kit-source' ? <>
+                  <ResourceDefinitionPanel assetId={row.id} kind={row.registered.kind} {...contextFor(row.registered)} onDirtyChange={setDefinitionDirty} onSaved={() => onChanged()} />
+                  <ResourceApplicationPanel resource={row.registered} clients={clients} {...contextFor(row.registered)} revision={revision} definitionPending={definitionDirty || sourceDirty} onChanged={onChanged} />
+                </> : <>
+                  <section className="resource-definition"><div className="resource-section-heading"><div><h3>정의</h3><p>보관한 원본을 편집하고 클라이언트에 적용합니다.</p></div><button onClick={() => setSourceTask({assetId: row.id, tab: 'source-edit', context: contextFor(row.registered)})}>Kit 사본 편집</button></div></section>
+                  {sourceTask?.assetId===row.id && <SourceRevisionPanel key={`${sourceTask.assetId}:${sourceTask.variantId||''}:${sourceTask.tab}`} assetId={sourceTask.assetId} variantId={sourceTask.variantId} initialTab={sourceTask.tab} simplified
+                    {...sourceTask.context} onDirtyChange={setSourceDirty} onChanged={onChanged} onClose={() => {setSourceDirty(false);setSourceTask(null);}} />}
+                  {!installation && !isSharedSkillPath(row.registered.importedFrom?.path) && <NativeInstallationPanel assetId={row.id} {...contextFor(row.registered)} simplified definitionPending={sourceDirty} revision={revision}
+                    onClose={() => setInstallation(null)} onChanged={onChanged} onHistory={id => onNativeHistory ? onNativeHistory(id, contextFor(row.registered)) : onOpenDeploy(contextFor(row.registered))} />}
+                </>}
+              </>}
+              {sourceTask?.assetId===row.id && scope && row.registered?.managementMode!=='kit-source' && <SourceRevisionPanel key={`${sourceTask.assetId}:${sourceTask.variantId||''}:${sourceTask.tab}`} assetId={sourceTask.assetId} variantId={sourceTask.variantId} initialTab={sourceTask.tab} simplified
+                {...sourceTask.context} onDirtyChange={setSourceDirty} onChanged={() => onChanged?.()} onClose={() => {setSourceDirty(false);setSourceTask(null);}} />}
+              {installation?.assetId===row.id && scope && <NativeInstallationPanel key={`${installation.context.scope}:${installation.assetId}`} assetId={installation.assetId}
+                {...installation.context} onClose={() => setInstallation(null)} onChanged={() => onChanged?.()} onHistory={clientId => onNativeHistory ? onNativeHistory(clientId, installation.context) : onOpenDeploy(installation.context)} />}
+              {(!row.registered || readonlyRow(row)) && <ResourceStatusTable clients={clients} observations={row.observations} kind={config.capabilityKind} scope={contextFor(row.registered,row.observations[0]).scope} observationOnly={readonlyRow(row)}/>}
+              {row.registered?.previewOnly&&<p className="mt-5 text-xs text-slate-500">의존성 검토 전용 원본 · 편집·배포 차단</p>}
+              {!row.registered && scope && onChanged && !error && !readonlyRow(row) && (() => {
+                const candidate = row.observations.find(item => item.candidateId && item.managementMode === 'unmanaged' && (!item.linkState || item.linkState === 'resolved'));
+                return candidate && !previewScope(contextFor(undefined,candidate).scope) && <button className="resource-primary" onClick={() => setRegistration({action: 'import', candidate, context: contextFor(undefined, candidate)})}>Kit에 가져오기</button>;
+              })()}
+              <details className="resource-inline-details resource-source-details"><summary>출처·지원 근거·업데이트·복원</summary>
+              {row.registered && !readonlyRow(row) &&
               <ResourceStatusTable clients={clients} observations={row.observations} kind={config.capabilityKind} scope={contextFor(row.registered,row.observations[0]).scope} observationOnly={readonlyRow(row)}/>
+              }
               {row.registered?.origin && <div className="mt-3 break-all text-xs text-slate-500"><p>Kit 원본: {row.registered.origin.scopeRoot}</p>{row.registered.origin.targetRoot && <p>적용 범위: {row.registered.origin.targetRoot}</p>}
                 {row.registered.source && !['available', 'inline'].includes(row.registered.source.status) && <p>원본 확인 필요 · {row.registered.source.code || row.registered.source.status}</p>}
                 {catalog?.duplicates.some(item => item.entries.includes(row.registered!.catalogId || '')) && <p>같은 ID가 다른 범위에도 있습니다. 원본을 구분해 관리합니다.</p>}
@@ -418,7 +447,6 @@ export function ResourceWorkspace({
               </div>
               )}
 
-              {row.registered?.previewOnly&&<p className="mt-5 text-xs text-slate-500">의존성 검토 전용 원본 · 편집·배포 차단</p>}
               {!!row.registered?.skillVariants?.length&&!readonlyRow(row)&&!row.registered.previewOnly&&scope&&onChanged&&<div className="mt-4 space-y-2 text-xs"><p>variant별 사본과 업데이트 이력</p><div className="flex flex-wrap gap-2">
                 {row.registered.skillVariants.map(variant=><button key={variant.id} className="rounded-xl border px-3 py-2" onClick={()=>{setInstallation(null);setRegistration(null);setSourceTask({assetId:row.id,variantId:variant.id,tab:'source-edit',context:contextFor(row.registered)});}}>{variant.id} 사본 관리{variant.managed?'':' 시작'}</button>)}
               </div></div>}
@@ -428,11 +456,7 @@ export function ResourceWorkspace({
                 {scope && onChanged && <div className="mt-3 flex flex-wrap gap-2">{([['source-edit', 'Kit 사본 편집'], ['refresh', '업데이트 가져오기'], ['source-rollback', '이력·복원']] as const).map(([tab, label]) => <button key={tab} className="rounded-xl border px-3 py-2 font-bold" onClick={() => {setInstallation(null); setRegistration(null); setSourceTask({assetId: row.id, tab, context: contextFor(row.registered)});}}>{label}</button>)}</div>}
                 {scope && onChanged && <button className="mt-3 rounded-xl border px-3 py-2 font-bold" onClick={() => {setInstallation(null); setSourceTask(null); setRegistration({action: 'detach', resourceId: row.id, context: contextFor(row.registered)});}}>등록 해제</button>}
               </div>}
-              {!row.registered && scope && onChanged && !error && !readonlyRow(row) && (() => {
-                const candidate = row.observations.find(item => item.candidateId && item.managementMode === 'unmanaged' && (!item.linkState || item.linkState === 'resolved'));
-                return candidate && !previewScope(contextFor(undefined,candidate).scope) && <button className="mt-5 rounded-xl border px-3 py-2 text-xs font-bold" onClick={() => setRegistration({action: 'import', candidate, context: contextFor(undefined, candidate)})}>Kit에 가져오기</button>;
-              })()}
-              {row.registered && !readonlyRow(row) && row.registered.managementMode !== 'kit-source' && !row.registered.previewOnly && (
+              {row.registered && !readonlyRow(row) && row.registered.managementMode !== 'kit-source' && !row.registered.previewOnly && !(scope && onChanged) && (
                 <div className="mt-5 flex gap-2">
                   <button
                     type="button"
@@ -450,6 +474,7 @@ export function ResourceWorkspace({
                   </button>
                 </div>
               )}
+              </details>
             </article>
           ))}
         </section>

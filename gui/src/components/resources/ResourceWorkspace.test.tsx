@@ -163,12 +163,10 @@ it('routes global and project rows with the same ID to their own editor context'
   expect(onOpenEditor).toHaveBeenLastCalledWith('github-mcp', {scope: 'project', projectName: 'work', projectPath: '/work'});
 });
 
-it('opens a global imported source installation against global even while viewing a project', async () => {
+it('automatically shows a global imported installation inline while viewing a project', async () => {
   const fetchSpy = vi.spyOn(window, 'fetch').mockResolvedValue(new Response(JSON.stringify({assetId: 'github-mcp', clientId: 'codex', surface: 'cli', target: '/home/.codex/config.toml', adopted: false, installedModified: false, kitPending: false, files: []})));
-  const user = userEvent.setup();
   render(<ResourceWorkspace view="mcp" clients={clients} localDiscovery={[]} resources={[{...resources[0], managementMode: 'kit-source', catalogId: 'global', origin: {scope: 'global', scopeRoot: '/kit/global', targetRoot: '/home'}}]}
     targetReady loading={false} error="" scope="project" projectName="work" projectPath="/work" onChanged={vi.fn()} onOpenEditor={vi.fn()} onOpenDeploy={vi.fn()} />);
-  await user.click(screen.getByRole('button', {name: '클라이언트 설치 반영'}));
   expect(await screen.findByText(/설치 관리 등록 전/)).toBeInTheDocument();
   const request = new URL(String(fetchSpy.mock.calls[0][0]), 'http://localhost');
   expect(request.searchParams.get('scope')).toBe('global'); expect(request.searchParams.get('projectPath')).toBe('');

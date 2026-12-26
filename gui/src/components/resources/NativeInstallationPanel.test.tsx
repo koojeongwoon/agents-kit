@@ -12,6 +12,32 @@ const plan: NativeInstallationPlan = {planId: 'install-1', kind: 'installation',
 beforeEach(() => {vi.clearAllMocks(); vi.mocked(fetchNativeInstallation).mockResolvedValue(status); vi.mocked(planNativeInstallation).mockResolvedValue(plan); vi.mocked(applyNativeInstallation).mockResolvedValue({transactionId: 'tx-native'});});
 const mount = () => {const changed = vi.fn(); render(<NativeInstallationPanel assetId="review" scope="project" projectName="default" projectPath="/project" onChanged={changed} onClose={vi.fn()} onHistory={vi.fn()} />); return changed;};
 
+it('automatically refreshes imported installation status after saving its resource definition', async () => {
+  vi.mocked(fetchNativeInstallation).mockResolvedValue({...status, adopted: true, kitPending: false});
+  const props = {assetId: 'review', scope: 'global' as const, simplified: true, onChanged: vi.fn(), onClose: vi.fn(), onHistory: vi.fn()};
+  const view = render(<NativeInstallationPanel {...props} revision={0} />);
+  expect(await screen.findByText(/Kit·설치 내용 일치/)).toBeInTheDocument();
+  vi.mocked(fetchNativeInstallation).mockResolvedValue({...status, adopted: true, kitPending: true});
+  view.rerender(<NativeInstallationPanel {...props} revision={1} />);
+  expect(await screen.findByText(/Kit 반영 대기/)).toBeInTheDocument();
+  expect(applyNativeInstallation).not.toHaveBeenCalled();
+});
+
+it('simplified installation applies a safe plan with one action and reveals a required migration review', async () => {
+  const user = userEvent.setup();
+  vi.mocked(fetchNativeInstallation).mockResolvedValue({...status, adopted: true});
+  vi.mocked(planNativeInstallation).mockResolvedValue({...plan, mode: 'apply', stateUpgrade: undefined});
+  render(<NativeInstallationPanel assetId="review" scope="project" projectName="default" projectPath="/project" simplified onChanged={vi.fn()} onClose={vi.fn()} onHistory={vi.fn()} />);
+  await user.click(await screen.findByRole('button', {name: '클라이언트에 적용'}));
+  await waitFor(() => expect(applyNativeInstallation).toHaveBeenCalledExactlyOnceWith('install-1'));
+  await screen.findByRole('status');
+  vi.mocked(planNativeInstallation).mockResolvedValue({...plan, mode: 'apply'});
+  await user.click(screen.getByRole('button', {name: '클라이언트에 적용'}));
+  expect(await screen.findByText(/이전 Agent Kit에서는/)).toBeInTheDocument();
+  expect(applyNativeInstallation).toHaveBeenCalledOnce();
+  expect(screen.getByRole('button', {name: '검토한 설치 계획 적용'})).toBeEnabled();
+});
+
 it('keeps shared skills readable without planning adoption, modification or ledger changes',async()=>{
   vi.mocked(fetchNativeInstallation).mockResolvedValue({...status,target:'/project/.agents/skills/review'});mount();
   expect(await screen.findByRole('button',{name:'설치 변경 계획 확인'})).toBeDisabled();

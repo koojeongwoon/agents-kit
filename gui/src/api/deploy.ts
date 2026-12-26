@@ -175,6 +175,7 @@ export async function fetchLocalDiscovery(input?: {scope: 'global' | 'project'; 
 
 export async function planManifestDeployment(input: {
   clientId?: string;
+  selectedAssetIds?: string[];
   targets?: Array<{clientId: string; surface?: string; clientVersion?: string}>;
   scope: 'global' | 'project';
   projectPath?: string;

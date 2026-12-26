@@ -118,11 +118,11 @@ export function createDeployRouter(ctx) {
   });
 
   router.post('/api/deployment/plan', (req, res) => {
-    const {clientId, targets, scope = 'project', projectPath = '', projectName = '', clientVersion, surface, previewOptIn = false} = req.body;
+    const {clientId, targets, selectedAssetIds, scope = 'project', projectPath = '', projectName = '', clientVersion, surface, previewOptIn = false} = req.body;
     try {
       const resolved = locations({scope, projectPath, projectName});
       const plan = manifestDeploymentService.plan({
-        ...resolved, clientId, scope, clientVersion, surface, previewOptIn, ...(targets !== undefined ? {targets} : {})
+        ...resolved, clientId, scope, clientVersion, surface, previewOptIn, ...(targets !== undefined ? {targets} : {}), ...(selectedAssetIds !== undefined ? {selectedAssetIds} : {})
       });
       res.json({success: true, ...plan});
     } catch (error) {

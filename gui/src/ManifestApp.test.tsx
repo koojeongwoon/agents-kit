@@ -137,23 +137,26 @@ describe('Agent Kit control center shell', () => {
     expect(await screen.findByRole('article',{name:'Current Review 리소스'})).toBeInTheDocument();expect(screen.queryByText('STALE RESPONSE')).not.toBeInTheDocument();
   });
 
-  it('browses global resources before a project is selected and opens their own scope', async () => {
-    vi.spyOn(window, 'fetch').mockImplementation(async input => {
+  it('defines and applies global resources inline before a project is selected using their own scope', async () => {
+    const fetchSpy = vi.spyOn(window, 'fetch').mockImplementation(async input => {
       if (String(input).includes('/api/local-discovery')) return localDiscoveryResponse();
       if (String(input).includes('/api/manifest/dependencies')) return new Response(JSON.stringify({nodes: [], links: []}));
       if (String(input).includes('/api/manifest/registry')) return new Response(JSON.stringify({schemaVersion: 1, readOnly: true,
         registry: [{id: 'review', kind: 'skills', displayName: 'Global Review', scope: {type: 'global'}, providedTools: [], requiredTools: [], references: [], catalogId: 'global-review', origin: {scope: 'global', scopeRoot: '/kit/global', targetRoot: '/home'}}],
         clients: [], observations: [], duplicates: [], effective: [], issues: [], coverage: {complete: false},
         scopes: [{scope: 'global', scopeRoot: '/kit/global', targetRoot: '/home', status: 'ready'}, {scope: 'project', scopeRoot: '/kit/projects/default', targetRoot: null, status: 'unselected'}]}));
-      if (String(input).includes('/api/manifest/resources/')) return new Response(JSON.stringify({asset: {id: 'review', kind: 'skills', scope: {type: 'global'}}}));
+      if (String(input).includes('/api/manifest/resources/')) return new Response(JSON.stringify({resource: {id: 'review', kind: 'skills', source: 'skills/review', scope: {type: 'global'}}}));
       return clientCatalogResponse();
     });
     const user = userEvent.setup(); render(<ManifestApp />);
     await user.click(screen.getByRole('tab', {name: 'Skill'}));
     const row = await screen.findByRole('article', {name: 'Global Review 리소스'});
     expect(screen.getByText(/프로젝트 미선택/)).toBeInTheDocument();
-    await user.click(within(row).getByRole('button', {name: '편집'}));
-    expect(screen.getAllByRole('combobox')[0]).toHaveValue('global');
+    expect(await within(row).findByRole('textbox', {name: '리소스 원본 위치'})).toHaveValue('skills/review');
+    expect(within(row).getByRole('region', {name: '클라이언트 적용'})).toBeInTheDocument();
+    const request = String(fetchSpy.mock.calls.find(([input]) => String(input).includes('/api/manifest/resources/review'))?.[0]);
+    expect(new URL(request, 'http://localhost').searchParams.get('scope')).toBe('global');
+    expect(screen.getByRole('article', {name: 'Global Review 리소스'})).toBeInTheDocument();
   });
 
   it('uses semantic MCP, Skill, Agent, and Harness navigation', async () => {

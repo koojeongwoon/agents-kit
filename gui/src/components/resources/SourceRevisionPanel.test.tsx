@@ -17,6 +17,21 @@ const mount = (initialTab: 'source-edit' | 'refresh' | 'source-rollback' = 'sour
 };
 
 describe('SourceRevisionPanel', () => {
+  it('saves an ordinary source edit in one action while keeping migrations under review', async () => {
+    const user = userEvent.setup(), changed = vi.fn();
+    vi.mocked(planSourceManagement).mockResolvedValue({...plan, managementUpgrade: undefined});
+    render(<SourceRevisionPanel assetId="review" initialTab="source-edit" scope="global" simplified onChanged={changed} onClose={vi.fn()} />);
+    fireEvent.change(await screen.findByRole('textbox', {name: 'Kit 파일 내용'}), {target: {value: 'Updated definition\n'}});
+    await user.click(screen.getByRole('button', {name: '정의 저장'}));
+    await waitFor(() => expect(applySourceManagement).toHaveBeenCalledExactlyOnceWith('source-edit', 'plan-1'));
+    expect(changed).toHaveBeenCalledOnce();
+    await screen.findByRole('status');
+    vi.mocked(planSourceManagement).mockResolvedValue(plan);
+    fireEvent.change(screen.getByRole('textbox', {name: 'Kit 파일 내용'}), {target: {value: 'Another definition\n'}});
+    await user.click(screen.getByRole('button', {name: '정의 저장'}));
+    expect(await screen.findByText(/이전 Agent Kit에서는/)).toBeInTheDocument();
+    expect(applySourceManagement).toHaveBeenCalledOnce();
+  });
   it('identifies a variant Kit origin without presenting it as the installed client source',async()=>{
     vi.mocked(fetchSourceRevision).mockResolvedValue({...source,variantId:'codex',origin:{type:'kit',path:'review/codex'}});mount('refresh');
     expect(await screen.findByText('현재 연결: 등록 당시 Kit 원본')).toBeInTheDocument();expect(screen.getByRole('option',{name:'등록 당시 Kit 원본으로 연결'})).toBeInTheDocument();
