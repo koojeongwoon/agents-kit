@@ -1,5 +1,11 @@
 import {apiFetch} from './client';
 
+export async function ensureClientCompatibility(clientId: string, capabilityIds: string[]) {
+  return jsonOrError(await apiFetch('/api/compatibility/ensure', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({clientId, capabilityIds})
+  }));
+}
+
 export interface ClientSummary {
   schemaVersion?: number;
   defaultSurface?: string;

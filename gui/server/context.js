@@ -8,6 +8,7 @@ import {createManifestDeploymentService} from '../../lib/application/manifest-de
 import {createLocalDaemonStatusService} from '../../lib/application/local-daemon-status-service.js';
 import {createObservedSkillsBoundary} from './observed-skills-boundary.js';
 import {createManagementSkillService} from '../../lib/application/management-skill-service.js';
+import {createClientCompatibilityService} from '../../lib/application/client-compatibility-service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,6 +37,9 @@ export function createAppContext(options = {}) {
     homeDir,
     projectRoot,
     kitRoot,
+    compatibilityService: options.compatibilityService || createClientCompatibilityService({homeDir,
+      definitionsDir: options.definitionsDir || path.join(projectRoot, 'clients'), resourceRoot: projectRoot,
+      ...(options.binaryObserver ? {binaryObserver: options.binaryObserver} : {})}),
     managementSkillService: createManagementSkillService({homeDir, resourceRoot: projectRoot,
       cliPath: options.cliPath || (process.env.AGENTS_KIT_RESOURCE_DIR ? path.join(projectRoot, 'resources/cli.mjs') : path.join(projectRoot, 'bin/cli.js'))}),
     manifestDeploymentService: createObservedSkillsBoundary(manifestDeploymentService),

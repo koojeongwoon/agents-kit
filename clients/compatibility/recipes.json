@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "revision": "automatic-client-compatibility-v1",
+  "clients": ["codex", "antigravity"],
+  "recipes": [
+    {"id":"skills-global-common","capabilityId":"skills-global","kind":"skills","scope":"global","resourceProfile":"skill-common-copy-v1","strategy":"copy","verifier":"global-skills"},
+    {"id":"skills-project-common","capabilityId":"skills-project","kind":"skills","scope":"project","resourceProfile":"skill-common-copy-v1","strategy":"copy","verifier":"project-basic"},
+    {"id":"instructions-global-common","capabilityId":"instructions-global","kind":"instructions","scope":"global","resourceProfile":"instructions-common-v1","verifier":"global-instructions"},
+    {"id":"instructions-project-common","capabilityId":"instructions-project","kind":"instructions","scope":"project","resourceProfile":"instructions-common-v1","verifier":"project-basic"},
+    {"id":"mcp-global-basic","capabilityId":"mcp-global","kind":"mcp","scope":"global","resourceProfile":"mcp-stdio-basic-v1","verifier":"global-mcp"},
+    {"id":"mcp-project-basic","capabilityId":"mcp-project","kind":"mcp","scope":"project","resourceProfile":"mcp-stdio-basic-v1","verifier":"project-basic"},
+    {"id":"agents-global-basic","capabilityId":"agents-global","kind":"agents","scope":"global","resourceProfile":"agent-role-basic-v1","verifier":"agents"},
+    {"id":"agents-project-basic","capabilityId":"agents-project","kind":"agents","scope":"project","resourceProfile":"agent-role-basic-v1","verifier":"agents"}
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-07T16:43:36.350Z",
+  "kind": "antigravity-common-skill-support-and-installed-workflow",
+  "requestedVersion": "1.5.2",
+  "alsoVerifiedInstalledVersion": "1.5.3",
+  "complete": true,
+  "supportEnabled": true,
+  "supportScope": {
+    "clientId": "antigravity",
+    "surface": "cli",
+    "scope": "global",
+    "assetKind": "skills",
+    "definitionSchemaVersion": 1,
+    "format": "agent-skills",
+    "strategy": "copy",
+    "resourceProfile": "skill-common-copy-v1",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "lifecycleEvidence": [
+    {
+      "source": "docs/reconstruction/antigravity-1.5.2-common-skill-global-20261108.json",
+      "version": "1.5.2",
+      "binarySha256": "d972bb48e8b98ba99479de8cd66b6f3b4e8184d95789ea8cce39dd18855d5184",
+      "fullLifecycleConfirmed": true,
+      "cleanupVerified": true,
+      "stages": {
+        "baseline": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": false,
+          "allowedToolsOnly": true
+        },
+        "applied": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        },
+        "updated": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        },
+        "removed": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": false,
+          "allowedToolsOnly": true
+        },
+        "rollback": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        }
+      }
+    },
+    {
+      "source": "docs/reconstruction/antigravity-1.5.3-common-skill-global-20261108.json",
+      "version": "1.5.3",
+      "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+      "fullLifecycleConfirmed": true,
+      "cleanupVerified": true,
+      "stages": {
+        "baseline": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": false,
+          "allowedToolsOnly": true
+        },
+        "applied": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        },
+        "updated": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        },
+        "removed": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": false,
+          "allowedToolsOnly": true
+        },
+        "rollback": {
+          "confirmed": true,
+          "binaryUnchanged": true,
+          "markerMatched": true,
+          "installedReferenceRead": true,
+          "allowedToolsOnly": true
+        }
+      }
+    }
+  ],
+  "installedWorkflow": {
+    "assetId": "agent-kit-live-check-e469544b",
+    "installed": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b",
+    "preflight": {
+      "automatic": true,
+      "targetProfile": {
+        "surface": "cli",
+        "configStore": "antigravity-local",
+        "platform": "darwin",
+        "arch": "arm64",
+        "clientVersion": "1.5.2",
+        "versionSource": "binary-sha256"
+      },
+      "operations": [
+        {
+          "assetId": "agent-kit-live-check-e469544b",
+          "operation": "CREATE",
+          "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md",
+          "reason": "SHARED_CONTENT_PLANNED"
+        },
+        {
+          "assetId": "agent-kit-live-check-e469544b",
+          "operation": "CREATE",
+          "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt",
+          "reason": "SHARED_CONTENT_PLANNED"
+        }
+      ],
+      "blocked": []
+    },
+    "transactionId": "tx-2026-11-07T16-40-08-848Z-f7ed6a4e",
+    "status152": {
+      "assetId": "agent-kit-live-check-e469544b",
+      "kind": "skills",
+      "displayName": "agent-kit-live-check-e469544b",
+      "scope": "global",
+      "applications": [
+        {
+          "clientId": "antigravity",
+          "surface": "cli",
+          "state": "applied",
+          "reasons": [],
+          "runtimeState": "unverified",
+          "operations": [
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+            },
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+            }
+          ]
+        }
+      ]
+    },
+    "repeat153": {
+      "automatic": true,
+      "targetProfile": {
+        "surface": "cli",
+        "configStore": "antigravity-local",
+        "platform": "darwin",
+        "arch": "arm64",
+        "clientVersion": "1.5.3",
+        "versionSource": "binary-sha256"
+      },
+      "operations": [
+        {
+          "assetId": "agent-kit-live-check-e469544b",
+          "operation": "SKIP",
+          "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md",
+          "reason": "SHARED_CONSUMERS_RECONCILED"
+        },
+        {
+          "assetId": "agent-kit-live-check-e469544b",
+          "operation": "SKIP",
+          "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt",
+          "reason": "SHARED_CONSUMERS_RECONCILED"
+        }
+      ],
+      "blocked": []
+    },
+    "status153": {
+      "assetId": "agent-kit-live-check-e469544b",
+      "kind": "skills",
+      "displayName": "agent-kit-live-check-e469544b",
+      "scope": "global",
+      "applications": [
+        {
+          "clientId": "antigravity",
+          "surface": "cli",
+          "state": "applied",
+          "reasons": [],
+          "runtimeState": "unverified",
+          "operations": [
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+            },
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+            }
+          ]
+        }
+      ]
+    },
+    "commonSourceUnchanged": true,
+    "otherTargetsPreserved": true
+  },
+  "freshInstalledSkillInvocations": [
+    {
+      "clientId": "antigravity",
+      "version": "1.5.2",
+      "binarySha256": "d972bb48e8b98ba99479de8cd66b6f3b4e8184d95789ea8cce39dd18855d5184",
+      "assetId": "agent-kit-live-check-e469544b",
+      "nativeDiscovery": {
+        "managementListed": true,
+        "sampleListed": true,
+        "modelTurns": 0
+      },
+      "code": 0,
+      "reason": "OK",
+      "terminalSuccess": true,
+      "final": {
+        "skill": true
+      },
+      "skillFileRead": true,
+      "mcpToolCalled": false,
+      "completedTools": 2,
+      "finalParsed": true,
+      "reportedAbsent": {
+        "skill": false
+      },
+      "toolKinds": [
+        "read_file"
+      ],
+      "answerFormat": {
+        "text": true,
+        "fenced": false,
+        "nonempty": true
+      },
+      "toolEvidence": [
+        {
+          "kind": "read_file",
+          "success": true,
+          "errorCategories": [],
+          "outputNonempty": true,
+          "parameterKeys": [
+            "Path"
+          ],
+          "fixtureServerInParameters": false,
+          "fixtureToolInParameters": false,
+          "supportingFileNamed": false,
+          "skillMarkerReturned": false,
+          "mcpMarkerReturned": false
+        },
+        {
+          "kind": "read_file",
+          "success": true,
+          "errorCategories": [],
+          "outputNonempty": true,
+          "parameterKeys": [
+            "Path"
+          ],
+          "fixtureServerInParameters": false,
+          "fixtureToolInParameters": false,
+          "supportingFileNamed": true,
+          "skillMarkerReturned": false,
+          "mcpMarkerReturned": false
+        }
+      ],
+      "mcpAdvertised": false,
+      "permissionRequested": false,
+      "stepTypes": [
+        "user_input",
+        "agent_response",
+        "tool"
+      ],
+      "terminalStatus": "SUCCESS",
+      "diagnostics": {
+        "projectConfigDisabled": false,
+        "mcpStartupFailed": false,
+        "permissionNotice": false,
+        "fixtureMcpPermissionNotice": false,
+        "mcpPermissionRequired": false
+      },
+      "binaryUnchanged": true,
+      "binarySha256Before": "d972bb48e8b98ba99479de8cd66b6f3b4e8184d95789ea8cce39dd18855d5184",
+      "binarySha256After": "d972bb48e8b98ba99479de8cd66b6f3b4e8184d95789ea8cce39dd18855d5184",
+      "success": true,
+      "unexpectedTools": false,
+      "confirmed": true
+    },
+    {
+      "clientId": "antigravity",
+      "version": "1.5.3",
+      "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+      "assetId": "agent-kit-live-check-e469544b",
+      "nativeDiscovery": {
+        "managementListed": true,
+        "sampleListed": true,
+        "modelTurns": 0
+      },
+      "code": 0,
+      "reason": "OK",
+      "terminalSuccess": true,
+      "final": {
+        "skill": true
+      },
+      "skillFileRead": true,
+      "mcpToolCalled": false,
+      "completedTools": 2,
+      "finalParsed": true,
+      "reportedAbsent": {
+        "skill": false
+      },
+      "toolKinds": [
+        "read_file"
+      ],
+      "answerFormat": {
+        "text": true,
+        "fenced": false,
+        "nonempty": true
+      },
+      "toolEvidence": [
+        {
+          "kind": "read_file",
+          "success": true,
+          "errorCategories": [],
+          "outputNonempty": true,
+          "parameterKeys": [
+            "Path"
+          ],
+          "fixtureServerInParameters": false,
+          "fixtureToolInParameters": false,
+          "supportingFileNamed": false,
+          "skillMarkerReturned": false,
+          "mcpMarkerReturned": false
+        },
+        {
+          "kind": "read_file",
+          "success": true,
+          "errorCategories": [],
+          "outputNonempty": true,
+          "parameterKeys": [
+            "Path"
+          ],
+          "fixtureServerInParameters": false,
+          "fixtureToolInParameters": false,
+          "supportingFileNamed": true,
+          "skillMarkerReturned": false,
+          "mcpMarkerReturned": false
+        }
+      ],
+      "mcpAdvertised": false,
+      "permissionRequested": false,
+      "stepTypes": [
+        "user_input",
+        "agent_response",
+        "tool"
+      ],
+      "terminalStatus": "SUCCESS",
+      "diagnostics": {
+        "projectConfigDisabled": false,
+        "mcpStartupFailed": false,
+        "permissionNotice": false,
+        "fixtureMcpPermissionNotice": false,
+        "mcpPermissionRequired": false
+      },
+      "binaryUnchanged": true,
+      "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+      "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+      "success": true,
+      "unexpectedTools": false,
+      "confirmed": true
+    }
+  ],
+  "desktopPlan": {
+    "httpStatus": 200,
+    "assetId": "agent-kit-live-check-e469544b",
+    "automatic": true,
+    "targetProfile": {
+      "surface": "cli",
+      "configStore": "antigravity-local",
+      "platform": "darwin",
+      "arch": "arm64",
+      "clientVersion": "1.5.3",
+      "versionSource": "binary-sha256"
+    },
+    "operations": [
+      {
+        "operation": "SKIP",
+        "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+      },
+      {
+        "operation": "SKIP",
+        "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+      }
+    ],
+    "allApplied": true,
+    "clientFilesChanged": false
+  },
+  "currentInstallation": {
+    "currentInstalledVersion": "1.5.3",
+    "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+    "binaryUnchanged": true,
+    "status": {
+      "assetId": "agent-kit-live-check-e469544b",
+      "kind": "skills",
+      "displayName": "agent-kit-live-check-e469544b",
+      "scope": "global",
+      "applications": [
+        {
+          "clientId": "antigravity",
+          "surface": "cli",
+          "state": "applied",
+          "reasons": [],
+          "runtimeState": "unverified",
+          "operations": [
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+            },
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+            }
+          ]
+        }
+      ]
+    },
+    "managementSkillRegistered": true
+  },
+  "preservation": {
+    "protectedPathsPreserved": 11,
+    "existingOwnershipRecordsPreserved": 5,
+    "addedManagedFiles": [
+      "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md",
+      "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+    ],
+    "commonManifestUnchanged": true,
+    "commonSourcesUnchanged": true,
+    "codexInstallationUnchanged": true,
+    "clientConfigurationsUnchanged": true
+  },
+  "lifecyclePreservation": {
+    "globalLifecycleFixturesRestored": true,
+    "protectedPathsPreserved": 11,
+    "existingOwnershipRecordsPreserved": 5
+  },
+  "versionPinning": {
+    "pinnedVersions": [
+      {
+        "version": "1.5.2",
+        "sha256": "d972bb48e8b98ba99479de8cd66b6f3b4e8184d95789ea8cce39dd18855d5184"
+      },
+      {
+        "version": "1.5.3",
+        "sha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51"
+      }
+    ],
+    "executablesAndParentsReadOnly": true,
+    "autoUpdatedProbeRejected": true,
+    "note": "The installed CLI auto-updated from 1.5.2 to 1.5.3. Version-specific executables were copied, hashed and checked before/after every accepted model probe. A later auto-updated 1.5.2 probe was rejected and rerun with the executable and parent directory read-only. The native installation was not downgraded."
+  },
+  "regression": {
+    "core": {
+      "passed": 885,
+      "failed": 0,
+      "skipped": 0
+    },
+    "server": {
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    "desktopBuild": "passed",
+    "bundleSignature": "verified"
+  },
+  "verifierComponents": {
+    "scriptSha256": "107f10d929bbc38cc32f0dcc89d17fddbe390d808762add44ba407031b2c0dcd",
+    "permissionHelperSha256": "c0b1391bd3314f4eb1ef7150cd70e1c3f35c8156d727b5566637770489e1c998",
+    "runnerSha256": "f87b2ccb9801280eb228345edbd35bbce939a98b0d104e1a40447db2d6c5ac19"
+  },
+  "limitations": [
+    "Other versions and binary hashes, operating systems, architectures and app/IDE surfaces remain gated.",
+    "Project Skills, schema 2/3 distribution and native interfaces, MCP, instructions and agents are not enabled by these records.",
+    "Application status remains a file/configuration comparison with runtimeState unverified; fresh model invocation evidence is recorded separately here."
+  ],
+  "rawTranscriptsStored": false,
+  "credentialsCopied": false,
+  "userPermissionSettingsChanged": false,
+  "retainedSample": {
+    "assetId": "agent-kit-live-check-e469544b",
+    "commonSource": "$HOME/.agents-kit/kit/global/assets/imported/agent-kit-live-check-e469544b/common",
+    "codex": "$HOME/.agents/skills/agent-kit-live-check-e469544b",
+    "antigravity": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b"
+  },
+  "reproduction": {
+    "status": "node $HOME/.gemini/config/skills/agent-kit/scripts/agent-kit.mjs status --asset agent-kit-live-check-e469544b --client antigravity",
+    "verification": "node scripts/verify-global-skills.mjs --client antigravity --antigravity /absolute/pinned/agy --native-global temporary-fixtures --session-permission fixture-skill --stop-on-failure true --output /path/report.json"
+  }
+}

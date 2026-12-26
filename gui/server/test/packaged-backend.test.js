@@ -47,6 +47,7 @@ test('packaged desktop installs only its shared management skill and runs its CL
       XDG_CONFIG_HOME: path.join(homeDir, '.config'),
       AGENTS_KIT_DIR: path.join(root, 'kit'),
       AGENTS_KIT_RESOURCE_DIR: resourceDir,
+      AGENTS_KIT_COMPATIBILITY_AUTO: '0',
       AGENTS_KIT_GUI_PORT: String(port)
     },
     stdio: ['ignore', 'pipe', 'pipe']

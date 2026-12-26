@@ -178,7 +178,7 @@ test('production activation includes only reviewed CLI version/capability slices
       assert.equal(resolveClientCapability(definition, {...query, clientVersion, assetKind, scope, asset: assetFor(assetKind, scope)}).eligible, false);
     }
   }
-  assert.equal(count, 35);
+  assert.equal(count, 37);
   assert.equal(resolveClientCapability(definitions.get('antigravity'), {...query, clientVersion: '1.2.12', assetKind: 'agents', scope: 'project', asset: assetFor('agents')}).reason, 'CLIENT_PROFILE_UNVERIFIED');
 });
 

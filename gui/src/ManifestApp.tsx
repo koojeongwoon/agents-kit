@@ -18,6 +18,8 @@ import {ManifestEditor} from './components/config/ManifestEditor';
 import {ManifestDeploymentPanel} from './components/deploy/ManifestDeploymentPanel';
 import {ControlCenterHome} from './components/home/ControlCenterHome';
 import {ResourceWorkspace} from './components/resources/ResourceWorkspace';
+import {useCompatibilityStatus} from './hooks/useCompatibilityStatus';
+import {ClientCompatibilityStatus} from './components/home/ClientCompatibilityStatus';
 import {
   ControlCenterShell,
   type AppView,
@@ -25,6 +27,7 @@ import {
 } from './components/shell/ControlCenterShell';
 
 export default function ManifestApp() {
+  const compatibility = useCompatibilityStatus();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (
     (localStorage.getItem('theme') as 'light' | 'dark') || 'dark'
   ));
@@ -100,7 +103,7 @@ export default function ManifestApp() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [compatibility?.revision]);
 
   useEffect(() => {
     let current = true;
@@ -220,7 +223,7 @@ export default function ManifestApp() {
           onOpenDeploy={context => {selectContext(context);setAllClients(false); setActiveView('deploy');}}
           scope={scope} projectName={projectName} projectPath={projectPath}
           recoveryRequired={sourceRecoveryRequired} onChanged={() => setResourceRevision(value => value + 1)}
-          revision={resourceRevision}
+          revision={resourceRevision} compatibilityRevision={compatibility?.revision}
           onNativeHistory={(id, context) => {selectContext(context);setAllClients(false); if (id) selectClient(id); setActiveView('deploy');}}
         />
       );
@@ -277,6 +280,7 @@ export default function ManifestApp() {
       allClients={allClients}
       setAllClients={setAllClients}
     >
+      <ClientCompatibilityStatus status={compatibility} />
       {content}
     </ControlCenterShell>
   );

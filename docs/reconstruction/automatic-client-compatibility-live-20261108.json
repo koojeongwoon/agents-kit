@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-08T00:46:52.532Z",
+  "complete": true,
+  "kind": "automatic-update-detection-verification-activation",
+  "simulation": "Existing static runtime records were removed only in a disposable definition copy to represent an unknown update. The native executable and all real client definitions were preserved.",
+  "assetId": "agent-kit-live-check-e469544b",
+  "clientId": "antigravity",
+  "version": "1.5.3",
+  "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+  "states": [
+    {
+      "status": "pending",
+      "at": "2026-11-08T00:45:37.510Z"
+    },
+    {
+      "status": "running",
+      "at": "2026-11-08T00:45:40.740Z"
+    },
+    {
+      "status": "passed",
+      "at": "2026-11-08T00:46:51.782Z",
+      "reason": "COMPATIBILITY_VERIFIED"
+    }
+  ],
+  "before": {
+    "automatic": false,
+    "blocked": [
+      "CLIENT_VERSION_REQUIRED"
+    ]
+  },
+  "after": {
+    "automatic": true,
+    "operations": [
+      {
+        "operation": "SKIP",
+        "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+      },
+      {
+        "operation": "SKIP",
+        "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+      }
+    ],
+    "status": {
+      "assetId": "agent-kit-live-check-e469544b",
+      "kind": "skills",
+      "displayName": "agent-kit-live-check-e469544b",
+      "scope": "global",
+      "applications": [
+        {
+          "clientId": "antigravity",
+          "surface": "cli",
+          "state": "applied",
+          "reasons": [],
+          "runtimeState": "unverified",
+          "operations": [
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/SKILL.md"
+            },
+            {
+              "operation": "SKIP",
+              "target": "$HOME/.gemini/config/skills/agent-kit-live-check-e469544b/references/marker.txt"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "automaticActivation": {
+    "schemaVersion": 1,
+    "clientId": "antigravity",
+    "version": "1.5.3",
+    "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+    "platform": "darwin",
+    "arch": "arm64",
+    "recipeId": "skills-global-common",
+    "capabilityId": "skills-global",
+    "resourceProfile": "skill-common-copy-v1",
+    "strategy": "copy",
+    "policyDigest": "29c1e88ab9d80de4728f7fd29ade613996215f3d28d1a5561d5e4d59f56d1e79",
+    "fullLifecycleConfirmed": true,
+    "cleanupVerified": true
+  },
+  "fullLifecycle": true,
+  "restorationVerified": true,
+  "actualProductionLoaderUsesReceipt": true,
+  "secondCheckReusedResult": true,
+  "verificationAttempts": 1,
+  "definitionsUnchanged": true,
+  "protectedPathsPreserved": 8,
+  "proofPath": "$HOME/.agents-kit/compatibility/attempts/6bfb4f84-ec53-4c2b-ab66-452c0f549c7d/report.json",
+  "rawTranscriptsStored": false,
+  "installedDesktopVerification": {
+    "checkedAt": "2026-11-08T00:53:49.123Z",
+    "installedPath": "$HOME/Applications/Agent Kit Control Plane.app",
+    "matchesBuiltResources": true,
+    "codeSignatureVerified": true,
+    "compatibilityApiStatus": 200,
+    "automaticEnabled": true,
+    "globalSkillReceiptReused": true,
+    "managementSkillRegistrationsVerified": 3,
+    "managementEntrypointsShareReceipt": true,
+    "features": [
+      {
+        "capabilityId": "skills-global",
+        "status": "passed"
+      },
+      {
+        "capabilityId": "skills-project",
+        "status": "passed"
+      },
+      {
+        "capabilityId": "instructions-global",
+        "status": "running"
+      },
+      {
+        "capabilityId": "instructions-project",
+        "status": "pending"
+      },
+      {
+        "capabilityId": "mcp-global",
+        "status": "pending"
+      },
+      {
+        "capabilityId": "mcp-project",
+        "status": "pending"
+      },
+      {
+        "capabilityId": "agents-global",
+        "status": "pending"
+      },
+      {
+        "capabilityId": "agents-project",
+        "status": "pending"
+      }
+    ]
+  }
+}

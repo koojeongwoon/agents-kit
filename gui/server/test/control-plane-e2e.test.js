@@ -840,7 +840,7 @@ test('HTTP saved plans survive app restart and require digest and CSRF before ex
 
 });
 
-test('HTTP applies reviewed global Skills and preserves project/version capability gates for observed CLI builds', {skip: process.platform !== 'darwin' || process.arch !== 'arm64'}, async t => {
+test('HTTP applies reviewed global Skills while preserving shared-folder and project/version gates for observed CLI builds', {skip: process.platform !== 'darwin' || process.arch !== 'arm64'}, async t => {
   const {observeClientBinary} = await import('../../../lib/infrastructure/client-binary-observer.js');
   const {loadClientDefinitions} = await import('../../../lib/infrastructure/client-definition-loader.js');
   const definitionsDir = path.resolve(import.meta.dirname, '../../../clients');
@@ -888,9 +888,16 @@ test('HTTP applies reviewed global Skills and preserves project/version capabili
   fs.writeFileSync(path.join(globalRoot, 'agent-kit.yaml'), 'schemaVersion: 1\nkit: {id: http-activation}\nassets:\n  skills:\n    - {id: review, scope: global, source: review, definition: {schemaVersion: 1, format: agent-skills}}\n');
   for (const clientId of ['codex', 'antigravity']) {
     const input = {clientId, surface: 'cli', scope: 'global'}, {body: plan} = await post('plan', input);
+    const target = path.join(homeDir, clientId === 'codex' ? '.agents/skills/review/SKILL.md' : '.gemini/config/skills/review/SKILL.md');
+    if (clientId === 'codex') {
+      assert.equal(plan.automatic, false);
+      assert.ok(plan.blocked.some(item => item.reason === 'SHARED_SKILLS_OBSERVATION_ONLY'));
+      await request(app).post('/api/deployment/apply').set('X-Agents-Kit-Token', apiToken).send({planId: plan.planId}).expect(409);
+      assert.equal(fs.existsSync(target), false);
+      continue;
+    }
     assert.equal(plan.automatic, true, JSON.stringify(plan.blocked)); assert.equal(plan.targetProfile.versionSource, 'binary-sha256');
     await post('apply', {planId: plan.planId});
-    const target = path.join(homeDir, clientId === 'codex' ? '.agents/skills/review/SKILL.md' : '.gemini/config/skills/review/SKILL.md');
     const content = fs.readFileSync(target, 'utf8');
     const {body: removal} = await post('removal-plan', {...input, assetIds: ['review']});
     const {body: removed} = await post('apply', {planId: removal.planId}); assert.equal(fs.existsSync(target), false);

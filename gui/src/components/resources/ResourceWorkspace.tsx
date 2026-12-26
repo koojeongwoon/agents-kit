@@ -31,6 +31,7 @@ interface ResourceWorkspaceProps {
   recoveryRequired?: boolean;
   onChanged?: () => void;
   revision?: number;
+  compatibilityRevision?: string;
   onNativeHistory?: (clientId?: string, context?: ResourceActionContext) => void;
 }
 
@@ -103,7 +104,7 @@ export function ResourceWorkspace({
   error,
   onOpenEditor,
   onOpenDeploy,
-  scope, projectName, projectPath, recoveryRequired = false, onChanged, revision = 0, onNativeHistory, catalog, nativeClientId, onObserveNative,onInspectInstallations,onInspectDependents
+  scope, projectName, projectPath, recoveryRequired = false, onChanged, revision = 0, compatibilityRevision, onNativeHistory, catalog, nativeClientId, onObserveNative,onInspectInstallations,onInspectDependents
 }: ResourceWorkspaceProps) {
   const [query, setQuery] = useState('');
   const [selectedKey,setSelectedKey]=useState('');
@@ -346,7 +347,7 @@ export function ResourceWorkspace({
               {row.registered && !readonlyRow(row) && !row.registered.previewOnly && scope && onChanged && <>
                 {row.registered.managementMode !== 'kit-source' ? <>
                   <ResourceDefinitionPanel assetId={row.id} kind={row.registered.kind} {...contextFor(row.registered)} onDirtyChange={setDefinitionDirty} onSaved={() => onChanged()} />
-                  <ResourceApplicationPanel resource={row.registered} clients={clients} {...contextFor(row.registered)} revision={revision} definitionPending={definitionDirty || sourceDirty} onChanged={onChanged} />
+                  <ResourceApplicationPanel resource={row.registered} clients={clients} {...contextFor(row.registered)} revision={revision} compatibilityRevision={compatibilityRevision} definitionPending={definitionDirty || sourceDirty} onChanged={onChanged} />
                 </> : <>
                   <section className="resource-definition"><div className="resource-section-heading"><div><h3>정의</h3><p>보관한 원본을 편집하고 클라이언트에 적용합니다.</p></div><button onClick={() => setSourceTask({assetId: row.id, tab: 'source-edit', context: contextFor(row.registered)})}>Kit 사본 편집</button></div></section>
                   {sourceTask?.assetId===row.id && <SourceRevisionPanel key={`${sourceTask.assetId}:${sourceTask.variantId||''}:${sourceTask.tab}`} assetId={sourceTask.assetId} variantId={sourceTask.variantId} initialTab={sourceTask.tab} simplified

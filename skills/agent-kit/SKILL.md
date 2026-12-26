@@ -57,6 +57,15 @@ registered resources. Client IDs, surfaces and verified support come from the
 CLI catalog/plan. The service converts, backs up, validates and records changes.
 Do not copy files directly or edit ownership records or client settings by hand.
 
+Client updates are checked automatically. If a dry run is blocked only because
+the installed build is not yet verified, wait for `compatibility --check --client
+<client-id> --capabilities <kind>-<global|project>` and create a fresh plan. This
+runs bounded verification and activates only passing features; the user does not
+need to request verification separately. Normal `apply` waits for these checks
+itself. `compatibility` and `status` are read-only. A failed verification or an
+unverified restoration remains blocked; report its recorded reason rather than
+editing client definitions or claiming support from a version string.
+
 If the requested resource/client is excluded by the Manifest target selection,
 use `select --assets <id> --client <client-id> --dry-run` and then the same command
 without `--dry-run` to record the user's chosen destination before applying.

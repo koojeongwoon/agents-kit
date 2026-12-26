@@ -11,6 +11,13 @@ catch (error) {
 const {app} = createControlPlaneApp({context});
 const server = app.listen(port, '127.0.0.1', () => {
   console.log(`[agents-kit GUI Server] Running on http://localhost:${port}`);
+  if (process.env.AGENTS_KIT_COMPATIBILITY_AUTO !== '0') {
+    try {
+      context.compatibilityService.initialize();
+      const stop = context.compatibilityService.watch();
+      server.once('close', stop);
+    } catch (error) {console.warn(`Agent Kit compatibility: ${error.code || 'COMPATIBILITY_UNAVAILABLE'}`);}
+  }
 });
 
 server.on('error', error => {

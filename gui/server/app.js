@@ -42,6 +42,21 @@ export function createControlPlaneApp({
     res.json({token: apiToken});
   });
   app.use('/api', createMutationTokenMiddleware(apiToken));
+  app.get('/api/compatibility', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(context.compatibilityService.status());
+  });
+  app.post('/api/compatibility/ensure', async (req, res) => {
+    const {clientId, capabilityIds} = req.body;
+    if (Object.keys(req.body).some(key => !['clientId', 'capabilityIds'].includes(key))
+      || typeof clientId !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(clientId)
+      || !Array.isArray(capabilityIds) || !capabilityIds.length || capabilityIds.length > 8
+      || capabilityIds.some(id => typeof id !== 'string' || !/^(skills|instructions|mcp|agents)-(global|project)$/.test(id))) {
+      return res.status(400).json({code: 'INVALID_COMPATIBILITY_REQUEST'});
+    }
+    try {res.json(await context.compatibilityService.ensure({clientIds: [clientId], capabilityIds}));}
+    catch (error) {context.sendApiError(req, res, error);}
+  });
   app.get('/api/management-skill', (req, res) => {
     res.json({...context.managementSkillService.status(), ...(context.managementSkillStartupError ? {startupErrorCode: context.managementSkillStartupError} : {})});
   });

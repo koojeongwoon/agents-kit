@@ -6,7 +6,8 @@ import {createUseObservation} from '../../lib/adapters/verification/model-use-ob
 export {createUseObservation} from '../../lib/adapters/verification/model-use-observation.js';
 
 export function authenticatedEnvironment(homeDir, scratch, inherited = process.env) {
-  return {PATH: inherited.PATH || '', HOME: homeDir, CODEX_HOME: inherited.CODEX_HOME || `${homeDir}/.codex`, TMPDIR: scratch, LANG: 'en_US.UTF-8', NO_COLOR: '1'};
+  return {PATH: inherited.PATH || '', HOME: homeDir, CODEX_HOME: inherited.CODEX_HOME || `${homeDir}/.codex`, TMPDIR: scratch, LANG: 'en_US.UTF-8', NO_COLOR: '1',
+    ...(inherited.AGY_CLI_DISABLE_AUTO_UPDATE === 'true' ? {AGY_CLI_DISABLE_AUTO_UPDATE: 'true'} : {})};
 }
 
 export function runModelUse(binary, args, {cwd, env, clientId, expected, timeoutMs = 90000, observation = createUseObservation(clientId, expected), streamInput, expectedBinarySha256}) {
@@ -21,11 +22,12 @@ export function runModelUse(binary, args, {cwd, env, clientId, expected, timeout
       child.stdin.write(`${JSON.stringify({event: 'user', message: {content: streamInput.initial}})}\n`);
     }
     let buffer = '', total = 0, reason = 'OK';
-    const diagnostics = {projectConfigDisabled: false, mcpStartupFailed: false, permissionNotice: false, fixtureMcpPermissionNotice: false, mcpPermissionRequired: false};
+    const diagnostics = {projectConfigDisabled: false, mcpStartupFailed: false, permissionNotice: false, fixtureMcpPermissionNotice: false, mcpPermissionRequired: false, authenticationRequired: false};
     let diagnosticBuffer = '';
     child.stderr.on('data', data => {
       diagnosticBuffer = (diagnosticBuffer + data.toString()).slice(-8192);
       const text = diagnosticBuffer;
+      if (/not logged in|authentication required|login required|unauthenticated|credentials unavailable/i.test(text)) diagnostics.authenticationRequired = true;
       if (/permission.*(?:required|denied|request)|approval.*(?:required|denied|request)/i.test(text)) {
         diagnostics.permissionNotice = true;
         if (/required the ["']mcp["'] permission/i.test(text) && /auto-denied|cannot prompt/i.test(text)) diagnostics.mcpPermissionRequired = true;

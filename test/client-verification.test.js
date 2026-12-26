@@ -8,12 +8,33 @@ import readline from 'node:readline';
 import test from 'node:test';
 import {isolatedEnvironment, runCommand, withCodexRpc, readClientVersion} from '../scripts/client-verification/process.mjs';
 import {skillObservation, markerObservation, lifecycleRecognition} from '../scripts/client-verification/observations.mjs';
+import {fixtureSkillSettings} from '../scripts/client-verification/skill-permission.mjs';
 
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ca04-unit-')));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   return root;
 }
+
+test('Skill verification grants only the installed fixture files and denies commands, writes and external tools', () => {
+  const settings = fixtureSkillSettings('/home/test/skills/fresh-fixture');
+  assert.deepEqual(settings.permissions.allow, [
+    'read_file(/home/test/skills/fresh-fixture/SKILL.md)',
+    'read_file(/home/test/skills/fresh-fixture/references/marker.txt)'
+  ]);
+  assert.deepEqual(settings.permissions.deny, ['write_file(*)', 'command(*)', 'mcp(*)', 'read_url(*)', 'execute_url(*)']);
+  for (const unsafe of ['relative/skill', '/home/test/../other', '/home/test/skill)command(*)', '/home/test/skill\nother', null]) {
+    assert.throws(() => fixtureSkillSettings(unsafe), /safe absolute directory/);
+  }
+});
+
+test('global Skill verifier rejects broad session permissions and invalid stop flags before touching the home', () => {
+  for (const args of [['--session-permission', 'all'], ['--session-permission', 'fixture-skill', '--client', 'codex'], ['--stop-on-failure', 'yes']]) {
+    const result = spawnSync(process.execPath, [path.resolve('scripts/verify-global-skills.mjs'), '--native-global', 'temporary-fixtures', ...args], {encoding: 'utf8'});
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Session permission requires|Stop-on-failure must/);
+  }
+});
 
 test('global CLI verification retains exact prerelease/build versions instead of treating them as stable releases', () => {
   assert.equal(readClientVersion('codex-cli 0.166.0-alpha.6\n'), '0.166.0-alpha.6');

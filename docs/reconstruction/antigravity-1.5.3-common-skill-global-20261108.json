@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "phase": "CA04-6",
+  "observedAt": "2026-11-07T16:34:45.649Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "scope": "global",
+  "surface": "cli",
+  "resource": "skills",
+  "pathCandidate": "selected-client-profile",
+  "complete": true,
+  "productionEvidencePromoted": false,
+  "verifierSha256": "107f10d929bbc38cc32f0dcc89d17fddbe390d808762add44ba407031b2c0dcd",
+  "helperSha256": "2bdd9eeb568a64997068c6d4c7933470d16fcc1d85c44d829b8290e5f97ec08f",
+  "runnerSha256": "f87b2ccb9801280eb228345edbd35bbce939a98b0d104e1a40447db2d6c5ac19",
+  "isolation": {
+    "nativeLogin": true,
+    "credentialsCopied": false,
+    "userSettingsWritten": false,
+    "temporaryGlobalAssets": true,
+    "kitLedgerHistoryRetained": true,
+    "rawTranscriptsStoredByVerifier": false
+  },
+  "clients": [
+    {
+      "clientId": "antigravity",
+      "version": "1.5.3",
+      "stages": {
+        "baseline": {
+          "code": 0,
+          "reason": "OK",
+          "terminalSuccess": true,
+          "final": {
+            "skill": true
+          },
+          "skillFileRead": false,
+          "mcpToolCalled": false,
+          "completedTools": 0,
+          "finalParsed": true,
+          "reportedAbsent": {
+            "skill": true
+          },
+          "toolKinds": [],
+          "answerFormat": {
+            "text": true,
+            "fenced": false,
+            "nonempty": true
+          },
+          "toolEvidence": [],
+          "mcpAdvertised": false,
+          "permissionRequested": false,
+          "stepTypes": [
+            "user_input",
+            "agent_response"
+          ],
+          "terminalStatus": "SUCCESS",
+          "diagnostics": {
+            "projectConfigDisabled": false,
+            "mcpStartupFailed": false,
+            "permissionNotice": false,
+            "fixtureMcpPermissionNotice": false,
+            "mcpPermissionRequired": false
+          },
+          "binaryUnchanged": true,
+          "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "success": true,
+          "unexpectedTools": false,
+          "confirmed": true,
+          "verification": {
+            "schemaVersion": 1,
+            "deployment": {
+              "status": "passed",
+              "checks": {
+                "recoveryClear": "passed",
+                "bytesMatch": "passed",
+                "modesMatch": "passed",
+                "ownershipMatch": "passed"
+              }
+            },
+            "nativeRecognition": {
+              "status": "passed",
+              "checks": {
+                "noUnexpectedInvocation": "passed"
+              }
+            },
+            "modelBehavior": {
+              "status": "passed",
+              "checks": {
+                "responseParsed": "passed",
+                "responseMatched": "passed",
+                "turnCompleted": "passed"
+              }
+            },
+            "execution": {
+              "status": "passed",
+              "checks": {
+                "processCompleted": "passed",
+                "binaryUnchanged": "passed",
+                "allowedToolsOnly": "passed"
+              },
+              "reason": "OK"
+            },
+            "confirmed": true
+          }
+        },
+        "applied": {
+          "code": 0,
+          "reason": "OK",
+          "terminalSuccess": true,
+          "final": {
+            "skill": true
+          },
+          "skillFileRead": true,
+          "mcpToolCalled": false,
+          "completedTools": 1,
+          "finalParsed": true,
+          "reportedAbsent": {
+            "skill": false
+          },
+          "toolKinds": [
+            "read_file"
+          ],
+          "answerFormat": {
+            "text": true,
+            "fenced": false,
+            "nonempty": true
+          },
+          "toolEvidence": [
+            {
+              "kind": "read_file",
+              "success": true,
+              "errorCategories": [],
+              "outputNonempty": true,
+              "parameterKeys": [
+                "Path"
+              ],
+              "fixtureServerInParameters": false,
+              "fixtureToolInParameters": false,
+              "supportingFileNamed": true,
+              "skillMarkerReturned": false,
+              "mcpMarkerReturned": false
+            }
+          ],
+          "mcpAdvertised": false,
+          "permissionRequested": false,
+          "stepTypes": [
+            "user_input",
+            "agent_response",
+            "tool"
+          ],
+          "terminalStatus": "SUCCESS",
+          "diagnostics": {
+            "projectConfigDisabled": false,
+            "mcpStartupFailed": false,
+            "permissionNotice": false,
+            "fixtureMcpPermissionNotice": false,
+            "mcpPermissionRequired": false
+          },
+          "binaryUnchanged": true,
+          "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "success": true,
+          "unexpectedTools": false,
+          "confirmed": true,
+          "verification": {
+            "schemaVersion": 1,
+            "deployment": {
+              "status": "passed",
+              "checks": {
+                "transactionCommitted": "passed",
+                "recoveryClear": "passed",
+                "bytesMatch": "passed",
+                "modesMatch": "passed",
+                "ownershipMatch": "passed"
+              }
+            },
+            "nativeRecognition": {
+              "status": "passed",
+              "checks": {
+                "supportingFileRead": "passed"
+              }
+            },
+            "modelBehavior": {
+              "status": "passed",
+              "checks": {
+                "responseParsed": "passed",
+                "responseMatched": "passed",
+                "turnCompleted": "passed"
+              }
+            },
+            "execution": {
+              "status": "passed",
+              "checks": {
+                "processCompleted": "passed",
+                "binaryUnchanged": "passed",
+                "allowedToolsOnly": "passed"
+              },
+              "reason": "OK"
+            },
+            "confirmed": true
+          }
+        },
+        "updated": {
+          "code": 0,
+          "reason": "OK",
+          "terminalSuccess": true,
+          "final": {
+            "skill": true
+          },
+          "skillFileRead": true,
+          "mcpToolCalled": false,
+          "completedTools": 1,
+          "finalParsed": true,
+          "reportedAbsent": {
+            "skill": false
+          },
+          "toolKinds": [
+            "read_file"
+          ],
+          "answerFormat": {
+            "text": true,
+            "fenced": false,
+            "nonempty": true
+          },
+          "toolEvidence": [
+            {
+              "kind": "read_file",
+              "success": true,
+              "errorCategories": [],
+              "outputNonempty": true,
+              "parameterKeys": [
+                "Path"
+              ],
+              "fixtureServerInParameters": false,
+              "fixtureToolInParameters": false,
+              "supportingFileNamed": true,
+              "skillMarkerReturned": false,
+              "mcpMarkerReturned": false
+            }
+          ],
+          "mcpAdvertised": false,
+          "permissionRequested": false,
+          "stepTypes": [
+            "user_input",
+            "agent_response",
+            "tool"
+          ],
+          "terminalStatus": "SUCCESS",
+          "diagnostics": {
+            "projectConfigDisabled": false,
+            "mcpStartupFailed": false,
+            "permissionNotice": false,
+            "fixtureMcpPermissionNotice": false,
+            "mcpPermissionRequired": false
+          },
+          "binaryUnchanged": true,
+          "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "success": true,
+          "unexpectedTools": false,
+          "confirmed": true,
+          "verification": {
+            "schemaVersion": 1,
+            "deployment": {
+              "status": "passed",
+              "checks": {
+                "transactionCommitted": "passed",
+                "recoveryClear": "passed",
+                "bytesMatch": "passed",
+                "modesMatch": "passed",
+                "ownershipMatch": "passed"
+              }
+            },
+            "nativeRecognition": {
+              "status": "passed",
+              "checks": {
+                "supportingFileRead": "passed"
+              }
+            },
+            "modelBehavior": {
+              "status": "passed",
+              "checks": {
+                "responseParsed": "passed",
+                "responseMatched": "passed",
+                "turnCompleted": "passed"
+              }
+            },
+            "execution": {
+              "status": "passed",
+              "checks": {
+                "processCompleted": "passed",
+                "binaryUnchanged": "passed",
+                "allowedToolsOnly": "passed"
+              },
+              "reason": "OK"
+            },
+            "confirmed": true
+          }
+        },
+        "removed": {
+          "code": 0,
+          "reason": "OK",
+          "terminalSuccess": true,
+          "final": {
+            "skill": true
+          },
+          "skillFileRead": false,
+          "mcpToolCalled": false,
+          "completedTools": 0,
+          "finalParsed": true,
+          "reportedAbsent": {
+            "skill": true
+          },
+          "toolKinds": [],
+          "answerFormat": {
+            "text": true,
+            "fenced": true,
+            "nonempty": true
+          },
+          "toolEvidence": [],
+          "mcpAdvertised": false,
+          "permissionRequested": false,
+          "stepTypes": [
+            "user_input",
+            "agent_response"
+          ],
+          "terminalStatus": "SUCCESS",
+          "diagnostics": {
+            "projectConfigDisabled": false,
+            "mcpStartupFailed": false,
+            "permissionNotice": false,
+            "fixtureMcpPermissionNotice": false,
+            "mcpPermissionRequired": false
+          },
+          "binaryUnchanged": true,
+          "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "success": true,
+          "unexpectedTools": false,
+          "confirmed": true,
+          "verification": {
+            "schemaVersion": 1,
+            "deployment": {
+              "status": "passed",
+              "checks": {
+                "transactionCommitted": "passed",
+                "recoveryClear": "passed",
+                "bytesMatch": "passed",
+                "modesMatch": "passed",
+                "ownershipMatch": "passed"
+              }
+            },
+            "nativeRecognition": {
+              "status": "passed",
+              "checks": {
+                "noUnexpectedInvocation": "passed"
+              }
+            },
+            "modelBehavior": {
+              "status": "passed",
+              "checks": {
+                "responseParsed": "passed",
+                "responseMatched": "passed",
+                "turnCompleted": "passed"
+              }
+            },
+            "execution": {
+              "status": "passed",
+              "checks": {
+                "processCompleted": "passed",
+                "binaryUnchanged": "passed",
+                "allowedToolsOnly": "passed"
+              },
+              "reason": "OK"
+            },
+            "confirmed": true
+          }
+        },
+        "rollback": {
+          "code": 0,
+          "reason": "OK",
+          "terminalSuccess": true,
+          "final": {
+            "skill": true
+          },
+          "skillFileRead": true,
+          "mcpToolCalled": false,
+          "completedTools": 1,
+          "finalParsed": true,
+          "reportedAbsent": {
+            "skill": false
+          },
+          "toolKinds": [
+            "read_file"
+          ],
+          "answerFormat": {
+            "text": true,
+            "fenced": false,
+            "nonempty": true
+          },
+          "toolEvidence": [
+            {
+              "kind": "read_file",
+              "success": true,
+              "errorCategories": [],
+              "outputNonempty": true,
+              "parameterKeys": [
+                "Path"
+              ],
+              "fixtureServerInParameters": false,
+              "fixtureToolInParameters": false,
+              "supportingFileNamed": true,
+              "skillMarkerReturned": false,
+              "mcpMarkerReturned": false
+            }
+          ],
+          "mcpAdvertised": false,
+          "permissionRequested": false,
+          "stepTypes": [
+            "user_input",
+            "agent_response",
+            "tool"
+          ],
+          "terminalStatus": "SUCCESS",
+          "diagnostics": {
+            "projectConfigDisabled": false,
+            "mcpStartupFailed": false,
+            "permissionNotice": false,
+            "fixtureMcpPermissionNotice": false,
+            "mcpPermissionRequired": false
+          },
+          "binaryUnchanged": true,
+          "binarySha256Before": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "binarySha256After": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+          "success": true,
+          "unexpectedTools": false,
+          "confirmed": true,
+          "verification": {
+            "schemaVersion": 1,
+            "deployment": {
+              "status": "passed",
+              "checks": {
+                "transactionCommitted": "passed",
+                "recoveryClear": "passed",
+                "bytesMatch": "passed",
+                "modesMatch": "passed",
+                "ownershipMatch": "passed"
+              }
+            },
+            "nativeRecognition": {
+              "status": "passed",
+              "checks": {
+                "supportingFileRead": "passed"
+              }
+            },
+            "modelBehavior": {
+              "status": "passed",
+              "checks": {
+                "responseParsed": "passed",
+                "responseMatched": "passed",
+                "turnCompleted": "passed"
+              }
+            },
+            "execution": {
+              "status": "passed",
+              "checks": {
+                "processCompleted": "passed",
+                "binaryUnchanged": "passed",
+                "allowedToolsOnly": "passed"
+              },
+              "reason": "OK"
+            },
+            "confirmed": true
+          }
+        }
+      },
+      "fullLifecycleConfirmed": true,
+      "definitionSha256": "46ecca6db891c1c7543ad83ba8a3e4615a8e46e349517fb4f625421d2b6a7ba4",
+      "binarySha256": "5e4b545bff4a83a93354fc50c54631cf3e8cd02e1a469087af00929f3fdc4d51",
+      "sessionPermission": {
+        "scope": "process-only",
+        "permissions": {
+          "allow": [
+            "read_file($HOME/.gemini/config/skills/ca04-global-skill-8acae2790164/SKILL.md)",
+            "read_file($HOME/.gemini/config/skills/ca04-global-skill-8acae2790164/references/marker.txt)"
+          ],
+          "deny": [
+            "write_file(*)",
+            "command(*)",
+            "mcp(*)",
+            "read_url(*)",
+            "execute_url(*)"
+          ]
+        },
+        "userSettingsWritten": false
+      },
+      "preflight": {
+        "automatic": true,
+        "operations": [
+          {
+            "assetId": "ca04-global-skill-8acae2790164",
+            "operation": "CREATE",
+            "reason": "SHARED_CONTENT_PLANNED"
+          },
+          {
+            "assetId": "ca04-global-skill-8acae2790164",
+            "operation": "CREATE",
+            "reason": "SHARED_CONTENT_PLANNED"
+          }
+        ],
+        "blocked": []
+      },
+      "cleanup": {
+        "attempted": true,
+        "assetsAbsent": true,
+        "ledgerHistoryRetained": true
+      },
+      "cleanupVerified": true,
+      "verification": {
+        "schemaVersion": 1,
+        "requestedStages": [
+          "baseline",
+          "applied",
+          "updated",
+          "removed",
+          "rollback"
+        ],
+        "missingStages": [],
+        "layers": {
+          "deployment": {
+            "status": "passed",
+            "stages": {
+              "baseline": "passed",
+              "applied": "passed",
+              "updated": "passed",
+              "removed": "passed",
+              "rollback": "passed"
+            }
+          },
+          "nativeRecognition": {
+            "status": "passed",
+            "stages": {
+              "baseline": "passed",
+              "applied": "passed",
+              "updated": "passed",
+              "removed": "passed",
+              "rollback": "passed"
+            }
+          },
+          "modelBehavior": {
+            "status": "passed",
+            "stages": {
+              "baseline": "passed",
+              "applied": "passed",
+              "updated": "passed",
+              "removed": "passed",
+              "rollback": "passed"
+            }
+          },
+          "execution": {
+            "status": "passed",
+            "stages": {
+              "baseline": "passed",
+              "applied": "passed",
+              "updated": "passed",
+              "removed": "passed",
+              "rollback": "passed"
+            }
+          }
+        },
+        "cleanup": "passed",
+        "complete": true,
+        "fullLifecycleConfirmed": true
+      }
+    }
+  ],
+  "completionScope": "requested-clients-resources-stages",
+  "verificationComponentHashes": {
+    "lib/domain/verification-evidence.js": "13c7cb3fa57745437814a5fc78dbc5af837728d376f7f8e94535d21f21274a8b",
+    "lib/adapters/verification/probe-evidence.js": "3faad2c650c979829cb3f804e5e0bfacf9ace90b05e162a322765869f1072112",
+    "lib/adapters/verification/model-use-observation.js": "a1b70399e6caf98d20c767c40872cafa314d06bdf435b4533366adc0a5e4d7ac",
+    "lib/adapters/verification/basic-resource-observation.js": "ba7e02b9d4b295d8dc3a00c8a96dd7c27462386c0a91366a2ec66fe114379ac3",
+    "lib/adapters/verification/command-coverage.js": "bf13c30fe9012bd2b25091c117878d3c61e811f38c7c8b89106cdefba01a5027",
+    "lib/adapters/verification/agent-observation.js": "1f6557e86515e8728ced830bb65c7b10f2c727fd2a350148ae76406fc46835f5",
+    "lib/adapters/verification/antigravity-child-acp.js": "c03fc22888501dcd5ae4b0d6877c1aa5252d905c06f341749fcdbe9a61bf7908",
+    "scripts/client-verification/antigravity-child-acp.mjs": "e99c491864940ab44b170b664c5b5619992fefe1927dea16814ff9a1f2fb0bf6",
+    "lib/adapters/verification/codex-agent-observation.js": "fefa642d39a36ffd8b5aed9cee4f374f4f5a1d44bcade98dc6b90b09df82be55",
+    "lib/adapters/verification/recorded-report.js": "f014eb92d99323d99c96ba5be3e13c5a7b433c0e8744cc0880bf0c9353df8ac7",
+    "scripts/client-verification/deployment.mjs": "6548099151ca96254470b15d860d3e660ec9e0769a4c11116e86809c01b903b1",
+    "scripts/client-verification/report.mjs": "dfec0f6a2c8b3cb83214f604f68867c38bb2d5b869b87b66c97f2b49e8e69f37"
+  }
+}

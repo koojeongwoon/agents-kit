@@ -29,6 +29,31 @@ test('Codex 0.167.0-alpha.3.2 evidence keeps copy Skills bounded to the reviewed
   for(const reader of definition.surfaces.find(surface=>surface.id==='cli').nativeInventory.readers) assert.equal(reader.evidence.filter(record=>record.binarySha256===sha&&record.version===version).length,1,reader.assetKind);
 });
 
+test('Antigravity 1.5.2 and 1.5.3 support only the independently verified global common Skill copy and binaries', async () => {
+  const {planVerifiedClientDeployment} = await import('../lib/application/plan-verified-client-deployment.js');
+  const definition = loadClientDefinitions({definitionsDir: path.join(repositoryRoot, 'clients')}).get('antigravity');
+  const manifest = createAgentKitManifest({schemaVersion: 1, kit: {id: 'verified-antigravity'}, assets: {skills: [
+    {id: 'review', scope: 'global', source: 'review', definition: {schemaVersion: 1, format: 'agent-skills'}}
+  ]}});
+  for (const version of ['1.5.2', '1.5.3']) {
+    const record = definition.surfaces.find(surface => surface.id === 'cli').runtimeEvidence.find(record => record.version === version);
+    assert.equal(record.capabilityId, 'skills-global'); assert.equal(record.strategy, 'copy'); assert.equal(record.resourceProfile, 'skill-common-copy-v1');
+    const evidence = JSON.parse(fs.readFileSync(path.join(repositoryRoot, record.source), 'utf8'));
+    assert.equal(evidence.complete, true); assert.equal(evidence.clients[0].version, version);
+    assert.equal(evidence.clients[0].binarySha256, record.binarySha256); assert.equal(evidence.clients[0].cleanupVerified, true);
+    assert.deepEqual(Object.keys(evidence.clients[0].stages), ['baseline', 'applied', 'updated', 'removed', 'rollback']);
+    assert.ok(Object.values(evidence.clients[0].stages).every(stage => stage.confirmed && stage.binaryUnchanged && !stage.unexpectedTools));
+    const input = {manifest, definition, clientVersion: version, surface: 'cli', platform: 'darwin', arch: 'arm64'};
+    assert.equal(planVerifiedClientDeployment({...input, binaryObserver: () => ({binaryPath: '/reviewed/agy', sha256: record.binarySha256})}).plan.automatic, true);
+    const changed = planVerifiedClientDeployment({...input, binaryObserver: () => ({binaryPath: '/changed/agy', sha256: '0'.repeat(64)})}).plan;
+    assert.ok(changed.blocked.some(item => item.reason === 'CLIENT_BINARY_UNVERIFIED'));
+    const query = {assetKind: 'skills', scope: 'global', clientVersion: version, surface: 'cli', platform: 'darwin', arch: 'arm64', asset: manifest.assets.skills[0]};
+    for (const patch of [{scope: 'project'}, {surface: 'desktop'}, {surface: 'ide'}, {platform: 'linux'}, {arch: 'x64'}, {assetKind: 'mcp'}, {assetKind: 'instructions'}, {assetKind: 'agents'}, {clientVersion: '1.5.4'}]) {
+      assert.equal(resolveClientCapability(definition, {...query, ...patch}).eligible, false, JSON.stringify(patch));
+    }
+  }
+});
+
 test('native inventory declarations reject executable injection, unknown protocol and ambiguous binary evidence',()=>{
   const raw=parseYaml(fs.readFileSync(path.join(repositoryRoot,'clients/codex.yaml'),'utf8'));
   const inventory=raw.surfaces[0].nativeInventory;
@@ -407,6 +432,20 @@ function profileFixture() {
 }
 
 const profileQuery = { assetKind: 'skills', scope: 'project', platform: 'darwin', arch: 'arm64', clientVersion: '1.2.3' };
+
+test('common copy Skill evidence does not authorize native interfaces, distribution schemas or missing sources', () => {
+  const raw = profileFixture();
+  raw.surfaces[0].runtimeEvidence[0].resourceProfile = 'skill-common-copy-v1';
+  raw.surfaces[0].runtimeEvidence[0].strategy = 'copy';
+  const definition = createClientDefinition(raw);
+  const asset = {id: 'review', source: 'review', definition: {schemaVersion: 1, format: 'agent-skills'}};
+  assert.equal(resolveClientCapability(definition, {...profileQuery, asset}).eligible, true);
+  for (const candidate of [undefined, {...asset, source: undefined}, {...asset, definition: {schemaVersion: 1, format: 'native'}},
+    {...asset, definition: {schemaVersion: 2, format: 'agent-skills', deployment: {schemaVersion: 1, strategy: 'copy'}}},
+    {...asset, definition: {schemaVersion: 3, format: 'agent-skills', deployment: {schemaVersion: 1, strategy: 'copy'}}}]) {
+    assert.equal(resolveClientCapability(definition, {...profileQuery, asset: candidate}).reason, 'CLIENT_RESOURCE_PROFILE_UNVERIFIED');
+  }
+});
 
 test('schema 2 matches exact runtime evidence independently of documentation and shared store', () => {
   const definition = createClientDefinition(profileFixture());

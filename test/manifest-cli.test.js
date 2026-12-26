@@ -14,7 +14,8 @@ function run(args, environment = {}) {
   return spawnSync(process.execPath, ['bin/cli.js', ...args], {
     cwd: repositoryRoot,
     encoding: 'utf8',
-    env: { ...process.env, ...environment }
+    // Keep deployment fixtures from launching live compatibility checks after npm install.
+    env: { ...process.env, AGENTS_KIT_COMPATIBILITY_AUTO: '0', ...environment }
   });
 }
 

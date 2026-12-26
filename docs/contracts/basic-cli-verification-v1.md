@@ -82,6 +82,21 @@ node scripts/verify-client-use.mjs --client antigravity --antigravity /absolute/
   --stop-on-failure true --output new-project-report.json
 ```
 
+전역 공통 Skill의 복사는 다음 명령으로 다섯 단계와 최종 복원까지 자동 확인한다.
+자동 업데이트가 버전·해시 증거를 섞지 않도록 검사할 실행 파일을 먼저 고정한다.
+`fixture-skill` 권한은 이 프로세스에서 임시 설치본의 `SKILL.md`와
+`references/marker.txt` 읽기만 허용하며 터미널·쓰기·MCP·웹 작업은 차단한다.
+
+```sh
+node scripts/verify-global-skills.mjs --client antigravity --antigravity /absolute/pinned/agy \
+  --native-global temporary-fixtures --session-permission fixture-skill \
+  --stop-on-failure true --output new-global-skill-report.json
+```
+
+`skill-common-copy-v1` 활성화는 schema 1의 공통 `agent-skills` source 복사만
+허용한다. 별도 배포 전략·배포 variant·native interface를 가진 schema 2/3,
+프로젝트 scope, 다른 자원과 desktop/IDE는 이 증거로 활성화하지 않는다.
+
 전역 지침과 MCP:
 
 ```sh

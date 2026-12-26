@@ -8,6 +8,7 @@ import {createManifestDeploymentService} from '../lib/application/manifest-deplo
 import {createLocalDaemonStatusService} from '../lib/application/local-daemon-status-service.js';
 import {createResourceBundle} from '../lib/infrastructure/resource-bundle.js';
 import {createManagementSkillService} from '../lib/application/management-skill-service.js';
+import {createClientCompatibilityService} from '../lib/application/client-compatibility-service.js';
 import {
   initializeManifestKit,
   resolveKitRoot,
@@ -35,6 +36,7 @@ Usage:
 
 Commands:
   setup      Install the shared global Agent Kit management skill (no client selection)
+  compatibility  Inspect automatic client compatibility (or --check to run now)
   init       Create starter global and project Manifests
   register   Copy an explicit common source or register a typed JSON resource
   status     Compare registered resources with client installations (read-only)
@@ -150,14 +152,25 @@ if (command === 'help' || args.includes('-h') || args.includes('--help')) {
   printHelp();
 } else {
   const kitRoot = resolveKitRoot(repositoryRoot, argument('--kit'));
+  const compatibility = createClientCompatibilityService({homeDir, definitionsDir, resourceRoot: repositoryRoot});
 
-  if (command === 'setup') {
+  if (command === 'compatibility') {
+    if (args.includes('--disable')) compatibility.setEnabled(false);
+    if (args.includes('--enable')) compatibility.setEnabled(true);
+    if (args.includes('--check')) {
+      compatibility.initialize();
+      await compatibility.reconcile({...(argument('--client') ? {clientIds: [argument('--client')]} : {}),
+        ...(argument('--capabilities') ? {capabilityIds: argument('--capabilities').split(',')} : {})});
+    }
+    console.log(JSON.stringify(compatibility.status(), null, 2));
+  } else if (command === 'setup') {
     try {
       if (args.includes('--client') || args.includes('--targets')) throw new Error('setup installs one shared global management skill and does not select clients');
       const service = createManagementSkillService({homeDir, resourceRoot: repositoryRoot, cliPath: fileURLToPath(import.meta.url)});
       const plan = service.plan(); console.log(JSON.stringify(plan, null, 2));
       if (!args.includes('--dry-run')) {
         console.log(JSON.stringify(service.apply({planId: plan.planId}), null, 2));
+        if (process.env.AGENTS_KIT_COMPATIBILITY_AUTO !== '0') compatibility.initialize();
       }
     } catch (error) {fail(`Setup failed: ${error.code || error.message}`);}
   } else if (command === 'register') {
@@ -186,7 +199,7 @@ if (command === 'help' || args.includes('-h') || args.includes('--help')) {
     try {
       const input = deploymentInput(kitRoot), service = createManifestDeploymentService({definitionsDir, homeDir});
       const management = createManagementSkillService({homeDir, resourceRoot: repositoryRoot, cliPath: fileURLToPath(import.meta.url)}).status();
-      console.log(JSON.stringify({...service.resourceStatus(input), managementSkill: management}, null, 2));
+      console.log(JSON.stringify({...service.resourceStatus(input), managementSkill: management, compatibility: compatibility.status()}, null, 2));
     } catch (error) {fail(`Status failed: ${error.code || error.message}`);}
   } else if (command === 'init') {
     initializeManifestKit(kitRoot);
@@ -312,6 +325,11 @@ if (command === 'help' || args.includes('-h') || args.includes('--help')) {
       }
       const input = deploymentInput(kitRoot);
       const service = createManifestDeploymentService({definitionsDir, homeDir, planStoreRoot: path.join(kitRoot, '.deployment-plans')});
+      if (command === 'apply' && !args.includes('--dry-run')) {
+        const resources = service.registry({scopeRoot: input.scopeRoot}).filter(resource => !input.selectedAssetIds || input.selectedAssetIds.includes(resource.id));
+        const capabilityIds = [...new Set(resources.map(resource => `${resource.kind === 'mcpServers' ? 'mcp' : resource.kind}-${input.scope}`))];
+        await compatibility.ensure({clientIds: input.targets ? input.targets.map(target => target.clientId) : [input.clientId], capabilityIds});
+      }
       let plan = command === 'migrate'
         ? service.planMigration({...input, migration: argument('--migration'), assetIds: argument('--assets').split(',').map(id => id.trim()).filter(Boolean)})
         : command === 'remove'

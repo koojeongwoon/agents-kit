@@ -2,16 +2,17 @@ import {beforeEach, expect, it, vi} from 'vitest';
 import {act, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ResourceApplicationPanel, canApplyResourcePlan} from './ResourceApplicationPanel';
-import {applyManifestDeployment, observeManifestPrerequisites, planManifestDeployment,
+import {applyManifestDeployment, observeManifestPrerequisites, planManifestDeployment, ensureClientCompatibility,
   type ClientSummary, type ManifestDeploymentPlan, type RegistryResource} from '../../api/deploy';
 vi.mock('../../api/deploy', async original => ({...await original<typeof import('../../api/deploy')>(),
-  planManifestDeployment: vi.fn(), applyManifestDeployment: vi.fn(), observeManifestPrerequisites: vi.fn()}));
+  planManifestDeployment: vi.fn(), applyManifestDeployment: vi.fn(), observeManifestPrerequisites: vi.fn(), ensureClientCompatibility: vi.fn()}));
 const clients: ClientSummary[] = ['codex', 'claude'].map(id => ({id, displayName: id, defaultSurface: 'cli', detection: {commands: [id], userRoot: `~/.${id}`}, capabilities: []}));
 const resource: RegistryResource = {id: 'review', kind: 'agents', displayName: 'Review', scope: {type: 'global'}, providedTools: [], requiredTools: [], references: []};
 const plan: ManifestDeploymentPlan = {planId: 'apply-review', kind: 'apply', automatic: true, expiresAt: '2099-01-01', blocked: [],
   operations: [{assetId: 'review', clientId: 'codex', operation: 'CREATE', reason: 'PLANNED', target: '/home/.codex/agents/review.toml'}]};
 beforeEach(() => {
   vi.clearAllMocks(); vi.mocked(planManifestDeployment).mockResolvedValue(plan);
+  vi.mocked(ensureClientCompatibility).mockResolvedValue({});
   vi.mocked(applyManifestDeployment).mockResolvedValue({transactionId: 'applied', applied: []});
 });
 const mount = (props: Partial<Parameters<typeof ResourceApplicationPanel>[0]> = {}) => render(<ResourceApplicationPanel resource={resource} clients={clients} scope="global" onChanged={vi.fn()} {...props} />);
@@ -23,6 +24,25 @@ it('automatically compares the same resource for every client without applying o
   expect(planManifestDeployment).toHaveBeenCalledWith(expect.objectContaining({clientId: 'claude', selectedAssetIds: ['review'], scope: 'global'}));
   expect(applyManifestDeployment).not.toHaveBeenCalled(); expect(observeManifestPrerequisites).not.toHaveBeenCalled();
   expect(screen.getByText(/실제 실행 여부는 별도 확인/)).toBeInTheDocument();
+});
+it('waits for automatic compatibility and replans before applying an updated client', async () => {
+  const user = userEvent.setup();
+  vi.mocked(planManifestDeployment).mockResolvedValue({...plan, automatic: false, blocked: [{operation: 'BLOCK', target: '', reason: 'CLIENT_PROFILE_UNVERIFIED'}]});
+  vi.mocked(ensureClientCompatibility).mockImplementation(async () => {
+    vi.mocked(planManifestDeployment).mockResolvedValue({...plan, operations: [{...plan.operations[0], operation: 'SKIP'}]}); return {};
+  });
+  mount(); await screen.findAllByText('확인 필요');
+  await user.click(screen.getByRole('checkbox', {name: 'codex에 적용'}));
+  await user.click(screen.getByRole('button', {name: '선택한 클라이언트에 적용'}));
+  await waitFor(() => expect(applyManifestDeployment).toHaveBeenCalledOnce());
+  expect(ensureClientCompatibility).toHaveBeenCalledExactlyOnceWith('codex', ['agents-global']);
+  expect(await screen.findByText('적용됨')).toBeInTheDocument();
+});
+it('refreshes a passing compatibility revision without a manual status action', async () => {
+  const view = mount({compatibilityRevision: 'before'}); await screen.findAllByText('미적용');
+  vi.mocked(planManifestDeployment).mockResolvedValue({...plan, operations: [{...plan.operations[0], operation: 'SKIP'}]});
+  view.rerender(<ResourceApplicationPanel resource={resource} clients={clients} scope="global" onChanged={vi.fn()} compatibilityRevision="after" />);
+  expect(await screen.findAllByText('적용됨')).toHaveLength(2); expect(applyManifestDeployment).not.toHaveBeenCalled();
 });
 it('plans and applies only the selected resource and client in one action then refreshes its status', async () => {
   const user = userEvent.setup(), changed = vi.fn(); mount({onChanged: changed});

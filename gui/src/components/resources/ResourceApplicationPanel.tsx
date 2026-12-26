@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {applyManifestDeployment, observeManifestPrerequisites, planManifestDeployment,
+import {applyManifestDeployment, observeManifestPrerequisites, planManifestDeployment, ensureClientCompatibility,
   type ClientSummary, type ManifestDeploymentPlan, type RegistryResource, type ResourceActionContext} from '../../api/deploy';
 import {isSharedSkillPath} from '../../domain/resource-presentation';
 
@@ -45,9 +45,10 @@ const errorText = (cause: unknown) => {
   return reasons[error?.code || ''] || error?.message || '적용 상태를 확인하지 못했습니다.';
 };
 
-export function ResourceApplicationPanel({resource, clients, scope, projectName = '', projectPath = '', revision = 0, definitionPending = false, onChanged}: {
+export function ResourceApplicationPanel({resource, clients, scope, projectName = '', projectPath = '', revision = 0, compatibilityRevision, definitionPending = false, onChanged}: {
   resource: RegistryResource; clients: ClientSummary[]; revision?: number; onChanged: () => void;
   definitionPending?: boolean;
+  compatibilityRevision?: string;
 } & ResourceActionContext) {
   const [states, setStates] = useState<Record<string, ClientState>>({});
   const [options, setOptions] = useState<Record<string, ClientOptions>>({});
@@ -93,7 +94,7 @@ export function ResourceApplicationPanel({resource, clients, scope, projectName 
       });
     }, 200);
     return () => {window.clearTimeout(timer); generation.current++;};
-  }, [resource.id, scope, projectName, projectPath, revision, refresh, clientKey, JSON.stringify(options)]);
+  }, [resource.id, scope, projectName, projectPath, revision, compatibilityRevision, refresh, clientKey, JSON.stringify(options)]);
 
   const apply = async (clientIds: string[], approved?: {clientId: string; plan: ManifestDeploymentPlan}) => {
     if (busy || definitionPending) return;
@@ -110,6 +111,11 @@ export function ResourceApplicationPanel({resource, clients, scope, projectName 
         try {
           let plan = approved?.clientId === clientId ? approved.plan : await loadPlan(clientId);
           if (generation.current !== current) break;
+          if (approved?.clientId !== clientId && plan.blocked.some(item => ['CLIENT_VERSION_REQUIRED', 'CLIENT_PROFILE_UNVERIFIED', 'CLIENT_BINARY_UNVERIFIED'].includes(item.reason))) {
+            await ensureClientCompatibility(clientId, [`${resource.kind === 'mcpServers' ? 'mcp' : resource.kind}-${scope}`]);
+            if (generation.current !== current) break;
+            plan = await loadPlan(clientId);
+          }
           if (plan.execution?.status === 'requires-observation' && !plan.execution.providerDiscoveryRequired) {
             plan = await observeManifestPrerequisites({planId: plan.planId, observeProviders: false});
             if (generation.current !== current) break;
