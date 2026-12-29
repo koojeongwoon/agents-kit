@@ -57,6 +57,13 @@ export function createControlPlaneApp({
     try {res.json(await context.compatibilityService.ensure({clientIds: [clientId], capabilityIds}));}
     catch (error) {context.sendApiError(req, res, error);}
   });
+  app.post('/api/gateway/status', async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    if (Object.keys(req.query).length || (req.body && (Array.isArray(req.body) || Object.keys(req.body).length))) {
+      return res.status(400).json({code: 'GATEWAY_STATUS_INPUT_NOT_ALLOWED'});
+    }
+    try { res.json(await context.gatewayStatusService.status()); } catch (error) { next(error); }
+  });
   app.get('/api/management-skill', (req, res) => {
     res.json({...context.managementSkillService.status(), ...(context.managementSkillStartupError ? {startupErrorCode: context.managementSkillStartupError} : {})});
   });

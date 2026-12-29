@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-29T16:28:08.074Z",
+  "version": "0.180.0-alpha.5.1",
+  "binarySha256": "f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268",
+  "platform": "darwin",
+  "arch": "arm64",
+  "isolatedHome": true,
+  "adapter": "codex-mcp-config-v1",
+  "settingsPreserved": true,
+  "toolCalls": 0,
+  "modelRequests": 0,
+  "providerDiscoveryRequests": 0,
+  "results": [
+    {
+      "state": "missing",
+      "projectOverride": false
+    },
+    {
+      "state": "matched",
+      "projectOverride": false
+    },
+    {
+      "state": "conflict",
+      "projectOverride": false
+    },
+    {
+      "state": "disabled",
+      "projectOverride": false
+    },
+    {
+      "state": "unverified",
+      "projectOverride": false
+    },
+    {
+      "state": "disabled",
+      "projectOverride": true
+    }
+  ]
+}

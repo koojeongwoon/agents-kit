@@ -226,6 +226,12 @@ surfaces:
         - assetKind: mcpServers
           adapter: codex-mcp-config-v1
           evidence:
+            - binarySha256: f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268
+              version: 0.180.0-alpha.5.1
+              platform: darwin
+              arch: arm64
+              verifiedAt: '2026-12-29'
+              source: docs/reconstruction/gateway-config-20261229.json
             - binarySha256: 508388df35319042107560d095b271a98a512f59a542848c908b23ed1bad4b44
               version: 0.166.0-alpha.6
               platform: darwin

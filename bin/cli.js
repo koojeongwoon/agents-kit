@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createManifestDeploymentService} from '../lib/application/manifest-deployment-service.js';
+import {createGatewayStatusService} from '../lib/application/gateway-status-service.js';
 import {createLocalDaemonStatusService} from '../lib/application/local-daemon-status-service.js';
 import {createResourceBundle} from '../lib/infrastructure/resource-bundle.js';
 import {createManagementSkillService} from '../lib/application/management-skill-service.js';
@@ -65,6 +66,7 @@ Commands:
   rollback   Plan and apply rollback for one transaction
   validate   Validate Manifest file and resolve dependencies
   doctor     Inspect local configuration and client diagnostics
+  gateway-status  Check Codex configuration and public Gateway capabilities without signing in
   daemon-status  Read local daemon status (no installation or policy changes)
   bundle     Freeze typed resources (--manifest <file> --bundle-id <id> --bundle-version <integer> --out <file>)
   help       Show this help
@@ -313,6 +315,13 @@ if (command === 'help' || args.includes('-h') || args.includes('--help')) {
       fs.writeFileSync(path.resolve(out), result.bytes, {flag: 'wx', mode: 0o600});
       console.log(JSON.stringify({resource: result.bundle.resource, sha256: result.sha256, bytes: result.bytes.length, output: path.resolve(out)}, null, 2));
     } catch (error) { fail(error?.code || error.message); }
+  } else if (command === 'gateway-status') {
+    if (args.length !== 1) fail('gateway-status takes no arguments');
+    else {
+      const result = await createGatewayStatusService({homeDir, kitRoot, definitionsDir}).status();
+      console.log(JSON.stringify(result, null, 2));
+      if (result.metadata !== 'recognized') process.exitCode = 1;
+    }
   } else if (command === 'daemon-status') {
     const result = await createLocalDaemonStatusService().status();
     console.log(JSON.stringify(result, null, 2));
