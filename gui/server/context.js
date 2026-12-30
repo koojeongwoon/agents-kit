@@ -5,6 +5,7 @@ import {resolveKitRoot, resolveKitScopeDir} from '../../lib/kit-paths.js';
 import {isWithinRoot, resolveForAuthorization, assertSafeProjectTarget as assertSafeProjectTargetShared} from '../../lib/security-boundary.js';
 import {errorResponse, httpStatusForError} from '../../lib/interfaces/http/error-mapper.js';
 import {createManifestDeploymentService} from '../../lib/application/manifest-deployment-service.js';
+import {createGatewayStatusService} from '../../lib/application/gateway-status-service.js';
 import {createLocalDaemonStatusService} from '../../lib/application/local-daemon-status-service.js';
 import {createObservedSkillsBoundary} from './observed-skills-boundary.js';
 import {createManagementSkillService} from '../../lib/application/management-skill-service.js';
@@ -43,6 +44,9 @@ export function createAppContext(options = {}) {
     managementSkillService: createManagementSkillService({homeDir, resourceRoot: projectRoot,
       cliPath: options.cliPath || (process.env.AGENTS_KIT_RESOURCE_DIR ? path.join(projectRoot, 'resources/cli.mjs') : path.join(projectRoot, 'bin/cli.js'))}),
     manifestDeploymentService: createObservedSkillsBoundary(manifestDeploymentService),
+    gatewayStatusService: options.gatewayStatusService || createGatewayStatusService({homeDir, kitRoot,
+      definitionsDir: options.definitionsDir || path.join(projectRoot, 'clients'),
+      binaryObserver: options.binaryObserver, nativeInventoryObserver: options.nativeInventoryObserver}),
     localDaemonStatusService: options.localDaemonStatusService || createLocalDaemonStatusService(),
     resolveKitScopeDir,
     assertSafeProjectTarget,

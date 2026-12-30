@@ -28,7 +28,7 @@ export function ControlCenterShell({activeView,onViewChange,theme,onToggleTheme,
         <details className="workspace-tools"><summary aria-label="관리 도구"><Settings size={18}/></summary><div>
           <button onClick={()=>onViewChange('deploy')}>클라이언트 배포</button>
           <button onClick={()=>onViewChange('editor')}>고급 편집기</button>
-          <button onClick={()=>onViewChange('home')}>홈·로컬 데몬 상태</button>
+          <button onClick={()=>onViewChange('home')}>홈·회사 연결·로컬 데몬 상태</button>
           <button onClick={onToggleTheme} aria-label={theme==='dark'?'라이트 모드':'다크 모드'}>{theme==='dark'?<Sun size={16}/>:<Moon size={16}/>}화면 모드 변경</button>
         </div></details>
       </nav>

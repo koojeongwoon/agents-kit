@@ -29,3 +29,19 @@ test('daemon query requires local authentication, rejects connection overrides a
   assert.deepEqual(Object.keys(response.body).sort(), Object.keys(cliResult).sort());
   assert.equal(response.body.code, cliResult.code);
 });
+
+test('Gateway diagnostics require a local session and never accept remote targets or tokens', async () => {
+  let calls = 0;
+  const context = createAppContext({gatewayStatusService: {status: async () => { calls++; return {schemaVersion: 1}; }}});
+  const {app, apiToken} = createControlPlaneApp({context, logRequest: () => {}});
+  const route = '/api/gateway/status';
+  await request(app).post(route).expect(403);
+  await request(app).get(route).expect(404);
+  for (const body of [{url: 'https://other.invalid'}, {token: 'test'}, {command: 'apply'}, []]) {
+    await request(app).post(route).set('X-Agents-Kit-Token', apiToken).send(body).expect(400);
+  }
+  await request(app).post(route + '?surface=cli').set('X-Agents-Kit-Token', apiToken).expect(400);
+  assert.equal(calls, 0);
+  await request(app).post(route).set('X-Agents-Kit-Token', apiToken).expect('Cache-Control', 'no-store').expect(200);
+  assert.equal(calls, 1);
+});

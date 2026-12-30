@@ -6,6 +6,10 @@
 
 관련 계획은 [세 구성 요소의 기존 합의](three-component-implementation-plan.md), [Tools Daemon](../../../tools-daemon/docs/enterprise-development-plan.md), [Tools Gateway](../../../tools-gateway/docs/enterprise-development-plan.md)에서 함께 관리한다. 세 저장소를 같은 상위 디렉터리에 둔 구조를 기준으로 연결했다.
 
+## 2026-12-29 1단계 구현 기록
+
+[Gateway 연결 점검 v1](../architecture/gateway-status-v1.md)을 CLI와 홈 화면에 연결했다. 로컬 설정과 기업용 공개 정보만 확인하며 로그인, 기기 등록, 정책 강제, 자동 배포는 미검증이다. 데몬 연동과 통합 설치는 이번 변경에서 제외했다.
+
 ## 1. 현재 출발점
 
 | 범위 | 재사용할 구현 | 남은 작업 |
